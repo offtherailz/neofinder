@@ -1,5 +1,5 @@
 {
-  "short_name": "React App",
+  "short_name": "NEO Finder",
   "name": "Neo Finder - Near Earth Object Finder",
   "icons": [
     {
@@ -20,6 +20,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0b1026",
+  "background_color": "#0b1026"
 }
