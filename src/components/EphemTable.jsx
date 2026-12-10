@@ -15,14 +15,13 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
   const [filters] = useState({});
   const [selectedRowIdx, setSelectedRowIdx] = useState(null);
   const containerRef = useRef(null);
-  const isDragging = useRef(false);
   const dragStartY = useRef(0);
   const dragStartHeight = useRef(0);
   const { height: containerHeight } = useResizeObserver(containerRef);
   const [tableHeight, setTableHeight] = useState(null);
 
   const WARNING_H = 32;
-  const SPLITTER_H = 8;
+  const SPLITTER_H = window.matchMedia?.("(max-width: 768px)").matches ? 22 : 12;
   const MIN_TABLE_H = 180;
   const MIN_MAP_H = 180;
 
@@ -140,48 +139,39 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
     }
   }, [containerHeight, tableHeight]);
 
-  useEffect(() => {
-    const onMouseMove = (event) => {
-      if (!isDragging.current || !containerHeight) {
-        return;
-      }
-
-      const maxTableHeight = Math.max(
-        MIN_TABLE_H,
-        containerHeight - MIN_MAP_H - SPLITTER_H
-      );
-      const delta = event.clientY - dragStartY.current;
-      const nextHeight = Math.min(
-        Math.max(dragStartHeight.current + delta, MIN_TABLE_H),
-        maxTableHeight
-      );
-
-      setTableHeight(nextHeight);
-    };
-
-    const onMouseUp = () => {
-      isDragging.current = false;
-    };
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
-
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
-    };
-  }, [containerHeight]);
-
-  const onSplitterMouseDown = useCallback((event) => {
+  // Pointer events with capture: mouse, touch and pen share one path,
+  // and the drag is not lost when the pointer passes over the Aladin
+  // canvas, which swallows mouse events.
+  const onSplitterPointerDown = useCallback((event) => {
     if (tableHeight == null) {
       return;
     }
-
-    isDragging.current = true;
     dragStartY.current = event.clientY;
     dragStartHeight.current = tableHeight;
+    event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
   }, [tableHeight]);
+
+  const onSplitterPointerMove = useCallback((event) => {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId) || !containerHeight) {
+      return;
+    }
+    const maxTableHeight = Math.max(
+      MIN_TABLE_H,
+      containerHeight - MIN_MAP_H - SPLITTER_H
+    );
+    const delta = event.clientY - dragStartY.current;
+    setTableHeight(Math.min(
+      Math.max(dragStartHeight.current + delta, MIN_TABLE_H),
+      maxTableHeight
+    ));
+  }, [containerHeight]);
+
+  const onSplitterPointerUp = useCallback((event) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }, []);
 
   return (
     <div ref={containerRef} style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
@@ -200,12 +190,21 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
         <div style={{ flexShrink: 0, height: WARNING_H, display: 'flex', alignItems: 'center' }}>
           {suppressedCount > 0 && (
             <div className="warn-box">
-              ⚠️ {suppressedCount} row{suppressedCount > 1 ? 's' : ''} with suppressed data (not shown)
+              ⚠️ {suppressedCount} {suppressedCount > 1 ? 'righe' : 'riga'} con dati soppressi dal MPC (non {suppressedCount > 1 ? 'mostrate' : 'mostrata'})
             </div>
           )}
         </div>
       </div>
-      <div className="ephem-splitter" onMouseDown={onSplitterMouseDown}>
+      <div
+        className="ephem-splitter"
+        role="separator"
+        aria-orientation="horizontal"
+        aria-label="Trascina per ridimensionare tabella e mappa"
+        onPointerDown={onSplitterPointerDown}
+        onPointerMove={onSplitterPointerMove}
+        onPointerUp={onSplitterPointerUp}
+        onPointerCancel={onSplitterPointerUp}
+      >
         <div className="ephem-splitter-bar" />
       </div>
       {/* Bottom half: Aladin sky view */}

@@ -671,3 +671,26 @@ footer br {
     height: 40px !important;
   }
 }
+
+/* ── Ephemeris splitter: same grab area as the main one ── */
+.ephem-splitter {
+  height: 12px;
+  cursor: row-resize;
+  touch-action: none;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ephem-splitter:hover .ephem-splitter-bar,
+.ephem-splitter:active .ephem-splitter-bar {
+  opacity: 1;
+}
+@media (max-width: 768px) {
+  .ephem-splitter {
+    height: 22px;
+  }
+  .ephem-splitter-bar {
+    width: 56px;
+    height: 5px;
+  }
+}
