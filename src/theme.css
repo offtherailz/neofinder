@@ -643,3 +643,31 @@ footer br {
     font-size: 0.7rem;
   }
 }
+
+/* ── Aladin zoom buttons ───────────────────────────────────
+ * On narrow screens Aladin lays them out in a row, with different
+ * heights and flush against the edge. Keep them stacked and equal. */
+.aladin-zoom {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px;
+  right: 8px !important;
+  left: auto !important;
+}
+.aladin-zoom .aladin-btn {
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+@media (max-width: 768px) {
+  .aladin-zoom .aladin-btn {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
