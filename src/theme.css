@@ -569,3 +569,77 @@ footer br {
 .uai-logo {
   border-color: var(--border-strong);
 }
+
+/* ── Layout fixes: dynamic viewport, resize handle, mobile ── */
+#root {
+  height: 100vh;
+  height: 100dvh; /* excludes the mobile browser bars */
+}
+#NeocpAsteroidsTable .rdg {
+  height: 100%;
+  block-size: 100%;
+}
+.resize-handle {
+  height: 12px;
+  touch-action: none; /* the drag must not scroll the page */
+}
+.resize-handle:hover .resize-handle-bar,
+.resize-handle:active .resize-handle-bar {
+  opacity: 1;
+}
+.footer-short {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .resize-handle {
+    height: 22px;
+  }
+  .resize-handle-bar {
+    width: 56px;
+    height: 5px;
+  }
+  .App-header {
+    height: 56px;
+    padding: 0 8px;
+  }
+  /* the position panel takes the header width on phones */
+  .App-header h1 {
+    display: none;
+  }
+  .App-header img {
+    height: 44px;
+    width: 44px;
+  }
+  .position-controls {
+    right: 6px;
+    left: 58px;
+    margin: 6px 0;
+  }
+  .position-viewer {
+    max-width: none;
+    padding: 6px 10px;
+  }
+  .position-viewer-header {
+    scale: 1;
+    justify-content: space-between;
+  }
+  #NeocpAsteroidsTable .controls {
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  #NeocpAsteroidsTable .controls button {
+    padding: 3px 8px;
+    font-size: 0.8rem;
+  }
+  .footer-full {
+    display: none;
+  }
+  .footer-short {
+    display: inline;
+  }
+  footer {
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+}

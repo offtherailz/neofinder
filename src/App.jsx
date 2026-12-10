@@ -263,32 +263,44 @@ function App() {
   const [showEphemName, setShowEphemName] = useState();
   const mapRef = useRef(null);
   const centerMap = (ra, dec) => mapRef.current?.gotoRaDec(ra, dec);
-  const [tableHeight, setTableHeight] = useState(300);
-  const isDragging = useRef(false);
+  const mainRef = useRef(null);
+  const [tableHeight, setTableHeight] = useState(() =>
+    Math.round(Math.min(300, Math.max(160, window.innerHeight * 0.42)))
+  );
   const dragStartY = useRef(0);
   const dragStartHeight = useRef(0);
 
-  const onDragHandleMouseDown = (e) => {
-    isDragging.current = true;
-    dragStartY.current = e.clientY;
-    dragStartHeight.current = tableHeight;
-    e.preventDefault();
+  // Keep at least MIN_MAP px of map and MIN_TABLE px of table visible.
+  const MIN_TABLE = 120;
+  const MIN_MAP = 80;
+  const clampTableHeight = (h) => {
+    const mainHeight = mainRef.current?.clientHeight ?? window.innerHeight;
+    return Math.round(Math.max(MIN_TABLE, Math.min(h, mainHeight - MIN_MAP)));
   };
 
+  // Pointer events cover mouse, touch and pen with the same code.
+  const onDragHandlePointerDown = (e) => {
+    dragStartY.current = e.clientY;
+    dragStartHeight.current = tableHeight;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  };
+  const onDragHandlePointerMove = (e) => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    setTableHeight(clampTableHeight(dragStartHeight.current + dragStartY.current - e.clientY));
+  };
+  const onDragHandlePointerUp = (e) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
+  // Re-clamp when the window changes size or the phone rotates.
   useEffect(() => {
-    const onMouseMove = (e) => {
-      if (!isDragging.current) return;
-      const delta = dragStartY.current - e.clientY;
-      setTableHeight(Math.max(80, dragStartHeight.current + delta));
-    };
-    const onMouseUp = () => { isDragging.current = false; };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
-    };
-  }, [tableHeight]);
+    const onResize = () => setTableHeight((h) => clampTableHeight(h));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const saveSettings = () => {
     if (position) {
@@ -350,7 +362,7 @@ function App() {
           fovSize={fovSize}
           setFovSize={setFovSize}
         /></div>
-      <main>
+      <main ref={mainRef}>
         <div className="app-map-wrapper" style={{ flex: 1, minHeight: 0 }}>
           <AladinMainMap
             ref={mapRef}
@@ -364,7 +376,16 @@ function App() {
             setActiveHorizon={setActiveHorizon}
           />
         </div>
-        <div className="resize-handle" onMouseDown={onDragHandleMouseDown}>
+        <div
+          className="resize-handle"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Trascina per ridimensionare mappa e tabella"
+          onPointerDown={onDragHandlePointerDown}
+          onPointerMove={onDragHandlePointerMove}
+          onPointerUp={onDragHandlePointerUp}
+          onPointerCancel={onDragHandlePointerUp}
+        >
           <div className="resize-handle-bar" />
         </div>
         <div className="app-table-wrapper" style={{ height: tableHeight, flex: 'none' }}>
@@ -392,9 +413,13 @@ function App() {
         </div>
       </main>
       <footer>
-        <i>This research has made use of data and/or services provided by the International Astronomical Union's <a href="https://www.minorplanetcenter.net/">Minor Planet Center.</a></i><br />
-        <i> Sviluppato da <a href="https://github.com/offtherailz">@offtherailz</a> come socio e in collaborazione con gli <a href="https://www.astrofilispezzini.org/">Astrofili Spezzini (AAS)</a></i>
-
+        <span className="footer-full">
+          <i>This research has made use of data and/or services provided by the International Astronomical Union's <a href="https://www.minorplanetcenter.net/">Minor Planet Center.</a></i>
+          <i> Sviluppato da <a href="https://github.com/offtherailz">@offtherailz</a> come socio e in collaborazione con gli <a href="https://www.astrofilispezzini.org/">Astrofili Spezzini (AAS)</a></i>
+        </span>
+        <span className="footer-short">
+          Dati <a href="https://www.minorplanetcenter.net/">IAU Minor Planet Center</a> · <a href="https://github.com/offtherailz">@offtherailz</a> · <a href="https://www.astrofilispezzini.org/">AAS</a>
+        </span>
       </footer>
       <Sidebar
         title={`Effemeridi di ${showEphemName}`}

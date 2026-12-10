@@ -305,7 +305,7 @@ export function NeocpAsteroidsTable({
     </div>
         </div>
     </div>
-    <div style={{flex: 1, minHeight: 250}}>
+    <div style={{flex: 1, minHeight: 0}}>
       <DataGrid
         className="rdg-dark"
         rowKeyGetter={rowKeyGetter}
