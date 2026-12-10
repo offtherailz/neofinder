@@ -80,11 +80,11 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
           <span>
             {row.mapUrl
               ? <a href={row.mapUrl} target="_blank" rel="noreferrer">Map</a>
-              : <span style={{color:'#aaa'}}>Map</span>}
+              : <span style={{color:'var(--muted)'}}>Map</span>}
             {' / '}
             {row.offsetsUrl
               ? <a href={row.offsetsUrl} target="_blank" rel="noreferrer">Offsets</a>
-              : <span style={{color:'#aaa'}}>Offsets</span>}
+              : <span style={{color:'var(--muted)'}}>Offsets</span>}
           </span>
         )
       }
@@ -189,7 +189,7 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
       <div style={{ flex: 'none', height: tableHeight ?? undefined, minHeight: MIN_TABLE_H, display: 'flex', flexDirection: 'column', paddingBottom: 6 }}>
         <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
           <DataGrid
-            className="rdg-light"
+            className="rdg-dark"
             columns={columnsWithFilters}
             rows={filteredRows}
             defaultColumnOptions={{ resizable: true, sortable: true }}
@@ -199,7 +199,7 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
         </div>
         <div style={{ flexShrink: 0, height: WARNING_H, display: 'flex', alignItems: 'center' }}>
           {suppressedCount > 0 && (
-            <div style={{ padding: '4px 8px', background: '#fff3cd', color: '#856404', borderRadius: 4, fontSize: '0.85em', width: '100%' }}>
+            <div className="warn-box">
               ⚠️ {suppressedCount} row{suppressedCount > 1 ? 's' : ''} with suppressed data (not shown)
             </div>
           )}

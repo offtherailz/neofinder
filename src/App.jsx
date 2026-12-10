@@ -393,11 +393,11 @@ function App() {
       </main>
       <footer>
         <i>This research has made use of data and/or services provided by the International Astronomical Union's <a href="https://www.minorplanetcenter.net/">Minor Planet Center.</a></i><br />
-        <i>developed by <a href="https://github.com/offtherailz">@offtherailz</a> as a member and with collaboration of <a href="https://www.astrofilispezzini.org/">AAS</a></i>
+        <i> Sviluppato da <a href="https://github.com/offtherailz">@offtherailz</a> come socio e in collaborazione con gli <a href="https://www.astrofilispezzini.org/">Astrofili Spezzini (AAS)</a></i>
 
       </footer>
       <Sidebar
-        title={`Ephemerids for ${showEphemName}`}
+        title={`Effemeridi di ${showEphemName}`}
         isOpen={showEphemName}
         setIsOpen={setShowEphemName}
         position="right"

@@ -1,0 +1,421 @@
+/*
+ * Night-sky theme.
+ * Loaded after every other stylesheet, so it only needs to override.
+ * Colours live in variables: change them here to restyle the whole app.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b1026;
+  --surface: #121a38;
+  --surface-2: #1a2347;
+  --surface-3: #232e5a;
+  --border: #2c3868;
+  --border-strong: #3d4b85;
+  --text: #e3e9f7;
+  --muted: #9aa6c6;
+  --accent: #5aa9ff;
+  --accent-strong: #2f8cff;
+  --orange: #ff7043;
+  --ok: #3ccf7a;
+  --warn-bg: #3a2f10;
+  --warn-text: #ffd479;
+  --danger-bg: #3d1820;
+  --radius: 6px;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+.App {
+  font-family: inherit;
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: #8cc4ff;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.App-header {
+  height: 72px;
+  padding: 0 16px;
+  background: linear-gradient(90deg, #070a1a 0%, #141c40 100%);
+  border-bottom: 1px solid var(--border);
+}
+.App-header img {
+  height: 60px;
+  width: 60px;
+  margin-right: 14px;
+}
+.App-header h1 {
+  font-size: 3.4em;
+  letter-spacing: 0.14em;
+}
+
+.position-controls {
+  top: 0;
+  right: 12px;
+  margin: 8px 0;
+}
+
+/* ── Buttons and form controls ─────────────────────────── */
+button {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.3;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+button:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--accent);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.button-active,
+.button-active {
+  background: #0f5a32;
+  border-color: var(--ok);
+  color: #fff;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(90, 169, 255, 0.25);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent-strong);
+  padding: 0;
+}
+
+/* ── Position panel ────────────────────────────────────── */
+.position-viewer {
+  max-width: 320px;
+  background: rgba(18, 26, 56, 0.94);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+}
+.position-viewer-header {
+  margin-bottom: 0;
+  align-items: center;
+  gap: 10px;
+}
+.position-viewer-header > button:first-child {
+  background: none !important;
+  border: none !important;
+  color: var(--text) !important;
+  padding: 0 !important;
+}
+.position-viewer-header h2 {
+  font-size: 1.05em;
+  font-weight: 600;
+}
+.position-viewer-buttons {
+  gap: 4px;
+}
+.position-viewer-buttons button {
+  padding: 4px 7px;
+}
+.position-viewer-content {
+  margin-top: 10px;
+  gap: 6px;
+}
+.position-viewer-content label {
+  font-weight: 500;
+  color: var(--muted);
+  gap: 8px;
+  justify-content: space-between;
+}
+.position-viewer-content input,
+.position-viewer-content .time-picker {
+  border: 1px solid var(--border-strong);
+  max-width: 190px;
+}
+
+/* ── Map toolbar and resize handle ─────────────────────── */
+.resize-handle {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ── Asteroid table ────────────────────────────────────── */
+.app-table-wrapper {
+  background: var(--surface);
+}
+#NeocpAsteroidsTable .controls {
+  align-items: center;
+  padding: 6px 8px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+#NeocpAsteroidsTable .controls > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.table-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.table-status .chip {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.table-status .chip strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.table-status .chip.selected {
+  border-color: var(--accent);
+}
+
+.rdg {
+  --rdg-color: var(--text);
+  --rdg-border-color: #222b52;
+  --rdg-background-color: var(--surface);
+  --rdg-header-background-color: var(--surface-2);
+  --rdg-header-draggable-background-color: var(--surface-3);
+  --rdg-row-hover-background-color: #1c2650;
+  --rdg-row-selected-background-color: #1d3566;
+  --rdg-row-selected-hover-background-color: #23407a;
+  --rdg-selection-color: var(--accent);
+  --rdg-checkbox-focus-color: var(--accent);
+  --rdg-font-size: 13px;
+  border: none;
+  font-variant-numeric: tabular-nums;
+}
+.rdg-header-row {
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: none;
+}
+.rdg-row:nth-child(even of .rdg-row) {
+  background-color: #0f1632;
+}
+
+/* ── Modal and sidebar ─────────────────────────────────── */
+.my-modal {
+  background: rgba(3, 6, 18, 0.65) !important;
+}
+.modal-panel {
+  max-height: 90vh;
+  overflow: auto;
+  overflow-x: hidden;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  border-radius: 10px;
+  width: min(640px, 95vw);
+  box-sizing: border-box;
+  min-height: 100px;
+  position: relative;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+.modal-close,
+.close-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none !important;
+  background: none !important;
+  font-size: 1.6rem !important;
+  line-height: 1;
+  color: var(--muted) !important;
+  padding: 4px 8px;
+}
+.modal-close:hover,
+.close-btn:hover {
+  color: var(--text) !important;
+}
+
+.sidebar {
+  background: var(--surface);
+  color: var(--text);
+  border-left: 1px solid var(--border);
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.5);
+}
+.overlay {
+  background: rgba(3, 6, 18, 0.6);
+}
+
+/* ── Filter form ───────────────────────────────────────── */
+.filter-form legend {
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.filter-form fieldset {
+  text-align: left;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+.filter-group label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  gap: 3px;
+  text-align: left;
+}
+.legend-info {
+  color: var(--muted);
+}
+
+/* ── Camera / ephemeris forms ──────────────────────────── */
+.form-container {
+  color: var(--text);
+  background: transparent;
+}
+.form-title {
+  color: var(--text);
+}
+.form-label {
+  color: var(--muted);
+}
+.form-input,
+.form-select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--accent);
+  outline-color: transparent;
+}
+.form-pre {
+  background: var(--bg);
+  color: var(--text);
+  border-color: var(--border);
+}
+.muted-note {
+  font-size: 0.82em;
+  color: var(--muted);
+}
+
+/* ── Ephemerides ───────────────────────────────────────── */
+.rdg-row.ephem-row-over-offset .rdg-cell {
+  background-color: var(--danger-bg);
+}
+.rdg-row.ephem-row-over-offset:hover .rdg-cell {
+  background-color: #4d1f2a;
+}
+.rdg-row.ephem-row-selected .rdg-cell {
+  background-color: #1d3566;
+}
+.rdg-row.ephem-row-selected:hover .rdg-cell {
+  background-color: #23407a;
+}
+.warn-box {
+  padding: 4px 8px;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-radius: 4px;
+  font-size: 0.85em;
+  width: 100%;
+}
+
+/* ── Tabs (references and help) ────────────────────────── */
+.tabs {
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--muted);
+}
+.tabs button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.tabs button.active {
+  background: transparent;
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+}
+.tab-content {
+  background: transparent;
+  border: none;
+}
+.ref-tab-content h3 {
+  color: var(--accent);
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+footer {
+  height: auto;
+  padding: 6px 12px;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+footer i {
+  font-style: normal;
+}
+
+@media (max-width: 768px) {
+  .App-header h1 {
+    font-size: 2.2em;
+  }
+  .App-header img {
+    height: 44px;
+    width: 44px;
+  }
+}
+
+footer br {
+  display: none;
+}

@@ -24,7 +24,7 @@ const Sidebar = ({width = 700, position="left", isOpen, setIsOpen,children, titl
       }}>
         <div className="sidebar-header" style={{position: 'relative'}}>
           <button className="close-btn" onClick={toggleSidebar}>&times;</button>
-          {title && <h2 style={{padding: '1rem', margin: 0, borderBottom: '1px solid #ccc'}}>{title}</h2>}
+          {title && <h2 style={{padding: '1rem', margin: 0, borderBottom: '1px solid var(--border)', fontSize: '1.15rem', textAlign: 'left'}}>{title}</h2>}
         </div>
 
         <div className="sidebar-content" style={{ overflow: 'hidden', flex: 1, display: 'flex', flexDirection: 'column' }}>

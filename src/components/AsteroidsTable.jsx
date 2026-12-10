@@ -283,30 +283,31 @@ export function NeocpAsteroidsTable({
             setFilter={setFilter}
             />
         </div>
-        <div style={{ textAlign: 'center', marginTop: '10px'}}>
+        <div className="table-status">
         {loading || loadingAsteroids
           ?(<>
             {loadingAsteroids ? 'Caricamento asteroidi...' : null}
             {loading ? `Caricamento ${loading}... ${progress} rimanenti` : null}
             </>)
-          : (<div>{
-            filteredAsteroids?.features && (
-                `(${filteredAsteroids?.features.length} asteroide${filteredAsteroids?.features.length > 1 ? 'i' : ''} filtrat${filteredAsteroids?.features.length > 1 ? 'i' : 'o'})`
-              )
-            }
-            {selectedAsteroids.length > 0 && (
-                `(${selectedAsteroids.length} asteroid${selectedAsteroids.length > 1 ? 'i' : 'e'} selezionat${selectedAsteroids.length > 1 ? 'i' : 'a'})`
+          : (<div className="table-status">
+            {filteredAsteroids?.features && asteroids?.features?.length > 0 && (
+              <span className="chip" title="Oggetti che passano i filtri / oggetti in NEOCP">
+                <strong>{filteredAsteroids.features.length}</strong> / {asteroids.features.length} {asteroids.features.length === 1 ? 'oggetto' : 'oggetti'}
+              </span>
             )}
-            {asteroids && asteroids.features.length > 0 && (
-                `${asteroids.features.length} asteroid${asteroids.features.length > 1 ? 'i' : 'e'} totali.`
-            )}</div>)
+            {selectedAsteroids.length > 0 && (
+              <span className="chip selected">
+                <strong>{selectedAsteroids.length}</strong> {selectedAsteroids.length === 1 ? 'selezionato' : 'selezionati'}
+              </span>
+            )}
+            </div>)
         }
     </div>
         </div>
     </div>
     <div style={{flex: 1, minHeight: 250}}>
       <DataGrid
-        className="rdg-light"
+        className="rdg-dark"
         rowKeyGetter={rowKeyGetter}
         columns={columns}
         rows={getSortedRows(rows, sortColumns)}

@@ -272,7 +272,7 @@ const MyPosition = ({
                   </div>
 
                   <h2 className="form-title" style={{ marginTop: '1.25rem' }}>Campo Visivo</h2>
-                  <div style={{ fontSize: '0.82em', color: '#555', marginBottom: '0.5rem' }}>
+                  <div className="muted-note" style={{ marginBottom: '0.5rem' }}>
                     Il campo visivo della camera viene disegnato sulla mappa del cielo quando si visualizzano le effemeridi.
                   </div>
                   <form style={{ display: 'flex', flexWrap: 'wrap', gap: 12, width: '100%', boxSizing: 'border-box' }}>

@@ -53,7 +53,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
           </div>
 
           <fieldset>
-            <legend>Identification</legend>
+            <legend>Identificazione</legend>
             <div className="filter-group">
               <label>
                 Temp&nbsp;Desig
@@ -69,7 +69,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
           </fieldset>
 
           <fieldset>
-            <legend>Score</legend>
+            <legend>Punteggio</legend>
             <div className="filter-group">
               <label>
                 Min
@@ -97,7 +97,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
           </fieldset>
 
           <fieldset>
-            <legend>Coordinates</legend>
+            <legend>Coordinate</legend>
             <div className="filter-group">
               <label>
                 R.A. Min
@@ -144,7 +144,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
 
           <fieldset>
             <legend className="legend-with-info">
-              Motion
+              Moto apparente
               <button
                 type="button"
                 className="legend-info"
@@ -191,7 +191,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
           </fieldset>
 
           <fieldset>
-            <legend>Observations</legend>
+            <legend>Osservazioni</legend>
             <div className="filter-group">
               <label>
                 NObs Min
@@ -214,7 +214,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Light</legend>
+            <legend>Luminosità</legend>
             <div className="filter-group">
               <label>
                 Min V
@@ -259,7 +259,7 @@ export default function AsteroidFilter({ filter, setFilter }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Not seen</legend>
+            <legend>Non osservato da</legend>
             <div className="filter-group">
               <label>
                 Min days

@@ -277,7 +277,7 @@ export default function AladinView({ rows = [], selectedRow = null, fovSize = nu
           Campo (seleziona una riga)
         </label>
         {(selectedRow ?? rows[0]) && (
-          <span style={{ fontSize: '0.82em', color: '#555' }}>
+          <span className="muted-note">
             RA: {(selectedRow ?? rows[0]).ra} &nbsp;|&nbsp; Dec: {(selectedRow ?? rows[0]).dec}
           </span>
         )}
@@ -301,7 +301,7 @@ export default function AladinView({ rows = [], selectedRow = null, fovSize = nu
           }}
           title={isFullscreen ? 'Esci da schermo intero' : 'Apri a schermo intero'}
         >
-          {isFullscreen ? 'Exit' : 'Full'}
+          {isFullscreen ? 'Esci' : 'Schermo intero'}
         </button>
         <div id={divId.current} style={{ width: '100%', height: '100%' }} />
         <canvas ref={canvasRef} style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }} />
