@@ -361,42 +361,61 @@ const MyPosition = ({
     }
     {
       <Modal open={showHelp} onClose={() => { setShowHelp(false); }}>
-        <h2 style={{ marginTop: 0 }}>Guida rapida</h2>
-        <ol style={{ margin: '0 0 0.5rem 1.2rem', padding: 0, lineHeight: 1.6 }}>
-          <h5>Configurazione iniziale</h5>
-          <li>
-            Apri <strong>Configurazioni <FaCog /></strong> e, nella scheda <strong>MPC Params</strong> imposta il codice osservatorio MPC (<strong>obscode</strong>), oppure imposta Parallax a "custom coordinates" e inserisci le coordinate manualmente.
-          </li>
-          <li>
-            Nella scheda <strong>Camera</strong> imposta i parametri richiesti, servono per il tempo massimo di esposizione
-            e per il rettangolo mostrato sulle mappe delle effemeridi.
-          </li>
-          <li>
-            Chiudi la finestra. Espandendo (▼) la posizione ora vedrai le coordinate inserite e potrai cambiare l'altezza dell'orizzonte.
-          </li>
-          <h5>Filtraggio e ordinamento</h5>
-          <li>
-            Filtra (tramite il pulsante <strong>Filtri <FaFilter /></strong>).
-            La tabella si può ordinare cliccando sulle intestazioni di colonna (es. <strong>Score</strong>).
-            I filtri per velocità media verranno applicati solo dopo aver caricato le effemeridi.
-          </li>
-          <h5>Caricamento e visualizzazione effemeridi</h5>
-          <li>
-            Una volta filtrati gli oggetti di interesse, premi <strong>Carica effemeridi</strong> per scaricare le effemeridi di tutti gli oggetti in tabella.
-          </li>
-          <li>
-            Clicca su uno dei pulsanti <GiMoonOrbit /> per aprire il pannello delle effemeridi di quell'oggetto.
-          </li>
-          <li>
-            I tempi di esposizione massima sono già calcolati per ogni riga.
-            Selezionando una riga delle effemeridi, puoi centrare la mappa sull'oggetto e visualizzare il campo visivo configurato.
+        <div className="help-guide">
+          <h2>Guida rapida</h2>
 
-          </li>
-          <br/>
-          <em>
-            Tutte le configurazioni (posizione, camera, parametri, filtri ...) vengono salvate automaticamente e ripristinate al successivo accesso.
-          </em>
-        </ol>
+          <section>
+            <h3>Configurazione iniziale</h3>
+            <ol>
+              <li>
+                Apri <span className="ui-ref"><FaCog /> Configurazioni</span> e, nella scheda <span className="ui-ref">MPC Params</span>,
+                imposta il codice osservatorio MPC (<code>obscode</code>). In alternativa imposta Parallax
+                su <em>custom coordinates</em> e inserisci le coordinate a mano.
+              </li>
+              <li>
+                Nella scheda <span className="ui-ref">Camera</span> imposta i parametri richiesti: servono per il tempo massimo
+                di esposizione e per il rettangolo mostrato sulle mappe delle effemeridi.
+              </li>
+              <li>
+                Chiudi la finestra. Espandendo il pannello <span className="ui-ref">▼ Posizione</span> vedrai le coordinate
+                inserite e potrai cambiare l'altezza dell'orizzonte.
+              </li>
+            </ol>
+          </section>
+
+          <section>
+            <h3>Filtraggio e ordinamento</h3>
+            <ol start={4}>
+              <li>
+                Filtra gli oggetti con il pulsante <span className="ui-ref"><FaFilter /> Filtri</span>.
+                La tabella si ordina cliccando sulle intestazioni di colonna (per esempio <span className="ui-ref">Score</span>).
+                I filtri sulla velocità media si applicano solo dopo aver caricato le effemeridi.
+              </li>
+            </ol>
+          </section>
+
+          <section>
+            <h3>Effemeridi</h3>
+            <ol start={5}>
+              <li>
+                Quando hai filtrato gli oggetti di interesse, premi <span className="ui-ref"><GiMoonOrbit /> Carica effemeridi</span> per
+                scaricare le effemeridi di tutti gli oggetti in tabella.
+              </li>
+              <li>
+                Clicca sul pulsante <span className="ui-ref"><GiMoonOrbit /></span> di una riga per aprire le effemeridi di quell'oggetto.
+              </li>
+              <li>
+                Il tempo massimo di esposizione è già calcolato per ogni riga. Selezionando una riga delle effemeridi
+                la mappa si centra sull'oggetto e mostra il campo visivo configurato.
+              </li>
+            </ol>
+          </section>
+
+          <p className="help-note">
+            Tutte le impostazioni (posizione, camera, parametri, filtri) vengono salvate automaticamente
+            e ripristinate alla visita successiva.
+          </p>
+        </div>
 
       </Modal>
     }
