@@ -388,12 +388,16 @@ export function applyAsteroidsFilter(asteroids, filter, filterData) {
       }
       if (speedMin !== undefined || speedMax !== undefined) {
         const avg = averageSpeed(p.Temp_Desig);
-        if( (motionNA !== false && avg === undefined)
-            || (motionNA !== false && isNaN(avg))) {
-          return true; // if motionNA is checked, include objects with no speed data
+        const unknown = avg === undefined || Number.isNaN(avg);
+        // Without ephemerides the speed is unknown: keep the object if
+        // "N/A" is ticked, but go on with the other checks below.
+        // (It used to return true here and skip V, H and note filters, so
+        // objects vanished from the table once ephemerides were loaded.)
+        if (unknown) {
+          if (motionNA === false) return false;
+        } else if (!inRange(avg, speedMin, speedMax)) {
+          return false;
         }
-        if (avg === undefined) return false;
-        if (!inRange(avg, speedMin, speedMax)) return false;
       }
       if (vMin !== undefined || vMax !== undefined) {
         if (!inRange(p.V, vMin, vMax)) return false;

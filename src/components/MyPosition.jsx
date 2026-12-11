@@ -282,6 +282,7 @@ const MyPosition = ({
                   params={ephemParams}
                   setParams={setEphemParam}
                   position={position}
+                  setPosition={setPosition}
                 />
               )
             },

@@ -3,6 +3,7 @@ import { FaBell, FaCrosshairs, FaTrash, FaPlus, FaFilter, FaTable, FaVolumeUp, F
 import { newPhoneTopic, NTFY_DEFAULT_SERVER } from '../alerts/useAlerts';
 import { GiMoonOrbit } from 'react-icons/gi';
 import { describeRule, EVENT_LABELS } from '../alerts/engine';
+import ConfirmButton from './common/ConfirmButton';
 import './style/alerts.css';
 
 const LOOKAHEAD_OPTIONS = [0, 15, 30, 45, 60, 90, 120, 180];
@@ -57,9 +58,9 @@ function EventsTab({ events, onCenter, onEphemerides, onClear }) {
         })}
       </ul>
       <div className="alerts-footer">
-        <button className="ghost" onClick={() => window.confirm('Cancellare lo storico degli avvisi?') && onClear()}>
+        <ConfirmButton className="ghost" question="Cancellare lo storico?" onConfirm={onClear}>
           <FaTrash /> Svuota storico
-        </button>
+        </ConfirmButton>
       </div>
     </>
   );
@@ -81,9 +82,9 @@ function RuleCard({ rule, horizonHeight, onChange, onRemove, onShowInTable, onRe
           onChange={(e) => onChange({ name: e.target.value })}
           aria-label="Nome della regola"
         />
-        <button className="ghost" title="Elimina regola" onClick={() => window.confirm(`Eliminare la regola "${rule.name}"?`) && onRemove()}>
+        <ConfirmButton className="ghost" title="Elimina regola" question="Eliminare?" onConfirm={onRemove}>
           <FaTrash />
-        </button>
+        </ConfirmButton>
       </div>
       <p className="alert-rule-summary">{describeRule(rule, horizonHeight)}</p>
       <div className="alert-rule-grid">
@@ -152,13 +153,14 @@ function PhoneSection({ phone, setPhone, testPhone }) {
           <div className="alerts-phone-topic">
             <code>{phone.topic}</code>
             <button className="ghost" title="Copia il nome del canale" onClick={() => navigator.clipboard?.writeText(phone.topic)}>Copia</button>
-            <button
+            <ConfirmButton
               className="ghost"
               title="Nuovo nome: il telefono dovrà iscriversi di nuovo"
-              onClick={() => window.confirm('Generare un nuovo canale? Il telefono dovrà iscriversi di nuovo.') && setPhone({ ...phone, topic: newPhoneTopic() })}
+              question="Nuovo canale? Il telefono dovrà iscriversi di nuovo."
+              onConfirm={() => setPhone({ ...phone, topic: newPhoneTopic() })}
             >
               <FaRedo />
-            </button>
+            </ConfirmButton>
             <button onClick={test}><FaPaperPlane /> Invia prova</button>
           </div>
           {status && <p className="alerts-hint">{status}</p>}

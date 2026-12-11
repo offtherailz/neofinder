@@ -945,3 +945,78 @@ button.ghost {
 .form-container .form-select {
   height: 32px;
 }
+.table-status .chip.warn {
+  border-color: #e0a526;
+  color: var(--warn-text);
+}
+
+/* column headers with an explanation on hover */
+.col-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.col-help {
+  font-size: 0.7em;
+  opacity: 0.55;
+}
+.col-head:hover .col-help {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* small superscript "beta" for buttons and toolbars */
+.beta-sup {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffd479;
+  margin-left: 2px;
+  vertical-align: super;
+  line-height: 0;
+}
+
+/* table toolbar on phones: buttons on one row, status on a compact row below */
+@media (max-width: 768px) {
+  #NeocpAsteroidsTable .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .table-status-area {
+    display: flex;
+  }
+  .table-status {
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    font-size: 0.72rem;
+  }
+  .table-status .chip {
+    padding: 0 7px;
+  }
+  .table-status .long {
+    display: none;
+  }
+}
+
+/* inline confirmation (replaces browser dialogs) */
+.confirm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid #e0a526;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  font-size: 0.85rem;
+}
+.confirm-question {
+  color: var(--warn-text);
+  white-space: nowrap;
+}
+button.confirm-yes {
+  background: #8a1f2d;
+  border-color: #ff6b81;
+  color: #fff;
+}

@@ -32,14 +32,23 @@
 import { DEFAULT_EPHEM_PARAMS } from '../constants';
 import TwilightPicker from './TwilightTimes';
 import './style/eph-form.css';
-export default function EphemMPCForm({ params, setParams, position }) {
+export default function EphemMPCForm({ params, setParams, position, setPosition }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setParams((prev) => ({
-      ...prev,
-      [name]: isNaN(value) ? value : value === "" ? "" : Number(value)
-    }));
+    const parsed = isNaN(value) ? value : value === "" ? "" : Number(value);
+    setParams((prev) => ({ ...prev, [name]: parsed }));
+    // Custom coordinates typed here become the app position, so the map,
+    // horizon, alerts and plan use them too (and they survive a reload).
+    if (Number(params.Parallax) === 2 && ['lat', 'long', 'alt'].includes(name) && setPosition) {
+      const next = { ...params, [name]: parsed };
+      const lat = Number(next.lat);
+      const lon = Number(next.long);
+      if (next.lat !== '' && next.long !== '' && Number.isFinite(lat) && Number.isFinite(lon)
+        && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+        setPosition({ latitude: lat, longitude: lon, altitude: Number(next.alt) || 0 });
+      }
+    }
   };
 
   const coordsOff = Number(params.Parallax) !== 2;

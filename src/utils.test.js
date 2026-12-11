@@ -1,6 +1,6 @@
 
 
-import { parseEphemeridesHtml, parseEphemLine } from "./utils/utils";
+import { parseEphemeridesHtml, parseEphemLine, applyAsteroidsFilter } from "./utils/utils";
 
 const sampleHtml = `
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
@@ -141,3 +141,30 @@ test("parseEphemLine", () => {
   })
 
 })
+
+describe('applyAsteroidsFilter with a speed limit', () => {
+  const f = (desig, V, note) => ({ properties: { Temp_Desig: desig, Score: 100, V, H: 20, Note: note } });
+  const list = [f('BRIGHT', 18), f('FAINT', 21.5), f('BAD', 18, 'B')];
+  const filter = { vMax: '19.5', speedMax: '3', noteB: false };
+
+  it('still applies V and note filters to objects without ephemerides', () => {
+    const out = applyAsteroidsFilter(list, filter, { ephemerids: {} }).map((x) => x.properties.Temp_Desig);
+    expect(out).toEqual(['BRIGHT']);
+  });
+
+  it('gives the same answer once ephemerides arrive, apart from the speed', () => {
+    const ephemerids = {
+      BRIGHT: { ephem: [{ motion: 2 }] },
+      FAINT: { ephem: [{ motion: 2 }] },
+      BAD: { ephem: [{ motion: 2 }] },
+    };
+    const out = applyAsteroidsFilter(list, filter, { ephemerids }).map((x) => x.properties.Temp_Desig);
+    expect(out).toEqual(['BRIGHT']);
+    const fast = { ...ephemerids, BRIGHT: { ephem: [{ motion: 9 }] } };
+    expect(applyAsteroidsFilter(list, filter, { ephemerids: fast })).toEqual([]);
+  });
+
+  it('drops objects without speed when N/A is unticked', () => {
+    expect(applyAsteroidsFilter(list, { ...filter, motionNA: false }, { ephemerids: {} })).toEqual([]);
+  });
+});

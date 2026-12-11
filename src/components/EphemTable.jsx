@@ -1,5 +1,18 @@
 import React, { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import DataGrid from "./common/AutoHeightDataGrid";
+import { withHelp } from "./AsteroidsTable";
+
+const EPHEM_HELP = {
+  date: 'Data e ora della riga, in tempo universale (UTC).',
+  ra: 'Ascensione retta prevista a quell’ora (J2000).',
+  dec: 'Declinazione prevista a quell’ora (J2000).',
+  elong: 'Elongazione: distanza angolare dal Sole, in gradi.',
+  v: 'Magnitudine visuale prevista: più è alta, più l’oggetto è debole.',
+  motion: 'Moto apparente in ″/min.',
+  pa: 'Angolo di posizione del moto, in gradi da nord verso est.',
+  maxExposure: 'Posa più lunga prima che l’oggetto si sposti oltre lo spostamento massimo impostato (scheda Camera).',
+  mapOffsets: 'Link del MPC: mappa del campo e offset per l’incertezza della posizione.',
+};
 import AladinView from "./AladinView";
 import useResizeObserver from "../hooks/useResizeObserver";
 import "react-data-grid/lib/styles.css";
@@ -180,7 +193,7 @@ export default function EphemTable({ephemerids, cameraSampling = 1.055, fovSize}
         <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
           <DataGrid
             className="rdg-dark"
-            columns={columnsWithFilters}
+            columns={columnsWithFilters.map((c) => withHelp(c, EPHEM_HELP))}
             rows={filteredRows}
             defaultColumnOptions={{ resizable: true, sortable: true }}
             onCellClick={handleCellClick}

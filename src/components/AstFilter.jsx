@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FaFilter, FaInfoCircle, FaBell } from 'react-icons/fa';
 import Modal from './common/Modal';
+import ConfirmButton from './common/ConfirmButton';
 
 
 import './style/filter.css';
@@ -23,15 +24,7 @@ export default function AsteroidFilter({ filter, setFilter, onCreateAlert }) {
     });
   };
 
-  const clearAll = () => {
-    const confirmed = window.confirm('Vuoi davvero azzerare tutti i filtri?');
-
-    if (!confirmed) {
-      return;
-    }
-
-    setFilter({});
-  };
+  const clearAll = () => setFilter({});
 
   return (
     <>
@@ -369,12 +362,12 @@ export default function AsteroidFilter({ filter, setFilter, onCreateAlert }) {
                 title="Salva una copia di questi filtri come regola di avviso"
                 onClick={() => { setShowFilters(false); onCreateAlert(); }}
               >
-                <FaBell /> Crea avviso da questi filtri <span className="beta-tag">beta</span>
+                <FaBell /> Crea avviso da questi filtri<sup className="beta-sup">beta</sup>
               </button>
             )}
-            <button type="button" onClick={clearAll}>
+            <ConfirmButton question="Azzerare tutti i filtri?" onConfirm={clearAll}>
               Azzera
-            </button>
+            </ConfirmButton>
             <button type="button" onClick={() => setShowFilters(false)}>
               Chiudi
             </button>

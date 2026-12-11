@@ -6,6 +6,8 @@ import { sunLimitFor } from '../planner/planner';
 
 /** Rows get a NUOVO / IN ARRIVO badge for this long after the event. */
 export const BADGE_FOR_MS = 30 * 60 * 1000;
+/** How long the "uscito dalla NEOCP" notice stays in the history. */
+export const REMOVED_KEPT_MS = 24 * 3600 * 1000;
 
 let audioCtx = null;
 // Browsers only allow sound after a user gesture: prepare the audio context on the first click.
@@ -148,8 +150,13 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
     });
     saveSetting(CONFIG_KEYS.ALERT_STATE, state);
     setNow(Date.now());
+    // Objects no longer in the NEOCP: their alerts are of no use any more.
+    // Keep only the "uscito dalla NEOCP" notice, for a day.
+    const inList = new Set(features.map((f) => f.properties?.Temp_Desig));
+    const nowMs = Date.now();
+    const keep = (e) => inList.has(e.desig) || (e.kind === 'removed' && nowMs - e.at < REMOVED_KEPT_MS);
+    setEvents((prev) => [...fresh.slice().reverse(), ...prev].filter(keep).slice(0, MAX_EVENTS));
     if (fresh.length === 0) return;
-    setEvents((prev) => [...fresh.slice().reverse(), ...prev].slice(0, MAX_EVENTS));
     const loud = fresh.filter((e) => e.kind !== 'removed');
     if (loud.some((e) => e.notify?.sound)) playChime();
     const toNotify = loud.filter((e) => e.notify?.system);

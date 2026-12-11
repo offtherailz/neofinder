@@ -4,7 +4,8 @@ import AladinMainMap from './components/AladinMainMap';
 import MyPosition from './components/MyPosition';
 import { applyAsteroidsFilter, getVirtualHorizonByAltitude } from './utils/utils';
 import NeocpAsteroidsTable from './components/AsteroidsTable';
-import { fetchAsteroids } from './api/neocp';
+import { fetchAsteroids, fetchEphemerides } from './api/neocp';
+import { ephemParamsKey, restoreEphemerides, storeEphemerides } from './ephemCache';
 import { getSetting, saveSetting } from './persistence';
 import { CONFIG_KEYS, DEFAULT_CAMERA_SAMPLING, DEFAULT_EPHEM_PARAMS, DEFAULT_MAX_OFFSET_ARCSEC, DEFAULT_FOV_SIZE } from './constants';
 import Sidebar from './components/common/SideBar';
@@ -75,6 +76,7 @@ function App() {
 
   // asteroids
   const [asteroids, setAsteroids] = useState();
+  const [neocpUpdatedAt, setNeocpUpdatedAt] = useState(null);
   const [loadingAsteroids, setLoadingAsteroids] = useState(false);
   const [showAsteroids, setShowAsteroids] = useState(() => {
     return getSetting(CONFIG_KEYS.SHOW_ASTEROIDS) ?? true
@@ -93,11 +95,13 @@ function App() {
   useEffect(() => {
     if (position?.latitude != null && position?.longitude != null) {
       positionSyncingEphemParams.current = true;
+      // 5 decimals is about 1 m: enough, and readable in the settings.
+      // Keep what the person typed when it already matches (no jumping input).
+      const near = (typed, value) => typed !== '' && typed != null && Math.abs(Number(typed) - value) < 5e-6;
       setEphemParam(prev => ({
         ...prev,
-        // 5 decimals is about 1 m: enough, and readable in the settings
-        lat: +Number(position.latitude).toFixed(5),
-        long: +Number(position.longitude).toFixed(5),
+        lat: near(prev.lat, position.latitude) ? prev.lat : +Number(position.latitude).toFixed(5),
+        long: near(prev.long, position.longitude) ? prev.long : +Number(position.longitude).toFixed(5),
         alt: position.altitude ?? 0,
       }));
     }
@@ -243,6 +247,7 @@ function App() {
     setLoadingAsteroids(true);
     fetchAsteroids().then(data => {
       setAsteroids(data);
+      if (data?.features) setNeocpUpdatedAt(new Date());
     }).finally(() => {
       setLoadingAsteroids(false);
     });
@@ -270,7 +275,99 @@ function App() {
     if (!asteroids || !filter) return asteroids;
     return applyAsteroidsFilter(asteroids, filter, filterData);
   }, [asteroids, filter, filterData]);
+  // Speed limits can only apply once the motion is known (ephemerides loaded):
+  // count what they hide, so objects disappearing from the table make sense.
+  const hiddenByMotion = useMemo(() => {
+    if (!asteroids?.features || (!filter?.speedMin && !filter?.speedMax)) return 0;
+    const withoutSpeed = applyAsteroidsFilter(asteroids, { ...filter, speedMin: '', speedMax: '' }, filterData);
+    return Math.max(0, (withoutSpeed?.features?.length ?? 0) - (filteredAsteroids?.features?.length ?? 0));
+  }, [asteroids, filter, filterData, filteredAsteroids]);
   const [showEphemName, setShowEphemName] = useState();
+
+  // Ephemerides kept in the browser (src/ephemCache.js). No request is made
+  // here except to refresh the one open in the side panel after a parameter
+  // change; fetching otherwise stays on the button and the per-row click.
+  const ephemKey = ephemParamsKey(ephemParams);
+  const storedEphem = useRef(new WeakSet());
+  const lastEphemKey = useRef(ephemKey);
+  const showEphemNameRef = useRef(showEphemName);
+  showEphemNameRef.current = showEphemName;
+
+  // New NEOCP list: drop only objects the MPC has updated since, add what the
+  // browser remembers. Everything else stays, including what was just fetched.
+  const previousUpdated = useRef(new Map());
+  useEffect(() => {
+    const features = asteroids?.features;
+    if (!features) return;
+    const updatedNow = new Map(features.map((f) => [f.properties?.Temp_Desig, f.properties?.Updated]));
+    const changed = new Set();
+    for (const [desig, updated] of previousUpdated.current) {
+      if (updatedNow.has(desig) && updatedNow.get(desig) !== updated) changed.add(desig);
+    }
+    previousUpdated.current = updatedNow;
+    const restored = restoreEphemerides(features, ephemKey);
+    Object.values(restored).forEach((data) => storedEphem.current.add(data));
+    setEphemerids((prev) => {
+      const next = { ...restored };
+      for (const [desig, data] of Object.entries(prev)) {
+        if (updatedNow.has(desig) && !changed.has(desig)) next[desig] = data;
+      }
+      return next;
+    });
+    // ephemKey is handled by the effect below
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asteroids]);
+
+  // New MPC parameters: everything loaded was computed with the old ones.
+  // Wait a moment (typing in a field must not send a request per key), then
+  // keep only what the browser remembers for the new parameters and reload
+  // the object open in the side panel.
+  useEffect(() => {
+    if (lastEphemKey.current === ephemKey) return undefined;
+    const timer = setTimeout(() => {
+      lastEphemKey.current = ephemKey;
+      const restored = restoreEphemerides(asteroids?.features, ephemKey);
+      Object.values(restored).forEach((data) => storedEphem.current.add(data));
+      setEphemerids(restored);
+      const open = showEphemNameRef.current;
+      if (open) {
+        fetchEphemerides({ ...ephemParams, obj: open })
+          .then((result) => setEphemerids((prev) => ({ ...prev, ...result })))
+          .catch((e) => console.warn('Ephemerides reload failed', e));
+      }
+    }, 800);
+    return () => clearTimeout(timer);
+    // ephemParams and asteroids are read when the timer fires
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ephemKey]);
+
+  // save freshly fetched entries once things calm down (one write, not one
+  // per object), and right away if the page is being hidden or closed
+  const saveFreshEphem = useRef(() => {});
+  saveFreshEphem.current = () => {
+    const fresh = {};
+    for (const [desig, data] of Object.entries(ephemerids)) {
+      if (data && !storedEphem.current.has(data)) {
+        fresh[desig] = data;
+        storedEphem.current.add(data);
+      }
+    }
+    if (Object.keys(fresh).length) storeEphemerides(fresh, asteroids?.features, ephemKey);
+  };
+  useEffect(() => {
+    const timer = setTimeout(() => saveFreshEphem.current(), 1500);
+    return () => clearTimeout(timer);
+  }, [ephemerids]);
+  useEffect(() => {
+    const now = () => saveFreshEphem.current();
+    const onHide = () => document.visibilityState === 'hidden' && now();
+    window.addEventListener('pagehide', now);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', now);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, []);
   const mapRef = useRef(null);
   const centerMap = (ra, dec) => mapRef.current?.gotoRaDec(ra, dec);
 
@@ -554,6 +651,9 @@ function App() {
           setFilter={setFilter}
           onCenterMap={centerMap}
           badges={alerts.badges}
+          hiddenByMotion={hiddenByMotion}
+          neocpUpdatedAt={neocpUpdatedAt}
+          autoUpdate={autoUpdate}
           onOpenPlan={() => setShowPlan(true)}
           onCreateAlert={() => createAlertFromFilter(filter)}
         />
@@ -598,7 +698,7 @@ function App() {
         }}
       />
       <Sidebar
-        title={<span className="sidebar-title-icon"><FaListOl /> Piano della notte</span>}
+        title={<span className="sidebar-title-icon"><FaListOl /> Piano della notte <span className="beta-tag" title="Funzione nuova: segnalaci cosa non va">beta</span></span>}
         isOpen={showPlan}
         setIsOpen={setShowPlan}
         position="right"

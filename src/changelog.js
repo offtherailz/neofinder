@@ -10,7 +10,11 @@ const CHANGELOG = [
       'Gli avvisi tengono conto di “Da quando il cielo è buio”: niente avvisi col cielo chiaro, e “in arrivo” anche quando sta per fare buio.',
       'Scelta di “Da quando il cielo è buio” con gli orari di stanotte per la tua posizione, nella configurazione guidata e nelle impostazioni avanzate.',
       'Impostazioni avanzate più chiare: intervallo e inizio delle effemeridi modificabili, i parametri fissi spiegati.',
-      'Gli avvisi sono segnati come “beta”: sono nuovi, segnalateci cosa non va.',
+      'Gli avvisi e il Piano della notte sono segnati come “beta”: sono nuovi, segnalateci cosa non va.',
+      'Corretto: con un limite sul moto, i filtri su V, H e note venivano ignorati finché non si caricavano le effemeridi (gli oggetti poi “sparivano”).',
+      'Le effemeridi scaricate restano in memoria: riaprendo l’app non vanno richieste di nuovo, e il pulsante chiede al MPC solo quelle che mancano.',
+      'Nella tabella: spiegazione di ogni colonna passando sopra al titolo, ora dell’ultimo aggiornamento della lista, numero di oggetti esclusi per il moto.',
+      'Le conferme (azzera filtri, elimina regola) ora sono dentro la pagina: funzionano anche se il browser blocca le finestre di dialogo.',
     ],
   },
   {

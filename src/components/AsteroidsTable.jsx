@@ -6,7 +6,7 @@ import './style/asteroid-table.css';
 import { applyAsteroidsFilter } from '../utils/utils';
 import { GiAsteroid, GiMoonOrbit } from 'react-icons/gi';
 import { SlTarget } from "react-icons/sl";
-import { FaListOl } from "react-icons/fa";
+import { FaListOl, FaInfoCircle } from "react-icons/fa";
 import { fetchEphemerides } from '../api/neocp';
 import AsteroidFilter from './AstFilter';
 
@@ -53,6 +53,39 @@ const getScoreCellStyle = (score) => {
   };
 };
 
+/** What each column means: shown as a tooltip on the header. */
+export const COLUMN_HELP = {
+  actions: "Centra la mappa sull'oggetto, oppure scarica e apri le sue effemeridi dal MPC.",
+  Temp_Desig: 'Designazione provvisoria data da chi ha scoperto l’oggetto.',
+  Score: 'Punteggio NEOCP da 0 a 100: quanto le orbite compatibili con le osservazioni somigliano a quelle di un NEO. Serve a dare priorità, non misura un rischio.',
+  'R.A.': 'Ascensione retta in ore decimali (J2000), all’ultima posizione nota.',
+  'Decl.': 'Declinazione in gradi (J2000), all’ultima posizione nota.',
+  speed: 'Moto medio in ″/min, calcolato dalle effemeridi: compare dopo averle caricate.',
+  NObs: 'Numero di osservazioni finora.',
+  Not_Seen_dys: 'Giorni dall’ultima osservazione: più sono, più la posizione è incerta.',
+  V: 'Magnitudine visuale prevista: più è alta, più l’oggetto è debole.',
+  H: 'Magnitudine assoluta, legata alle dimensioni: H più basso vuol dire oggetto più grande.',
+  Note: 'Note del MPC: B tracklet dubbio o orbita non riuscita, S forse in orbita geocentrica, PCCP possibile cometa.',
+  Updated: 'Quando il MPC ha aggiunto o aggiornato l’oggetto: giorno del mese in tempo universale, con i decimali del giorno.',
+};
+
+const SORT_ARROW = { ASC: ' ▲', DESC: ' ▼' };
+
+export function withHelp(column, helpMap = COLUMN_HELP) {
+  const help = helpMap[column.key];
+  if (!help) return column;
+  return {
+    ...column,
+    renderHeaderCell: ({ column: c, sortDirection }) => (
+      <span className="col-head" title={help}>
+        {c.name}
+        <FaInfoCircle className="col-help" aria-label={help} />
+        {sortDirection ? SORT_ARROW[sortDirection] : ''}
+      </span>
+    ),
+  };
+}
+
 export function NeocpAsteroidsTable({
     ephemParams,
     setEphemParams,
@@ -73,6 +106,9 @@ export function NeocpAsteroidsTable({
     badges = {},
     onCreateAlert,
     onOpenPlan,
+    hiddenByMotion = 0,
+    neocpUpdatedAt,
+    autoUpdate,
 }) {
   const [sortColumns, setSortColumns] = useState([]);
   const [loading, setLoading] = useState();
@@ -172,7 +208,9 @@ export function NeocpAsteroidsTable({
       key: 'speed',
       name: 'avg. speed',
       sortable: true,
-      resizable: true
+      resizable: true,
+      // the value stays a number for sorting; only its display is rounded
+      renderCell: ({ row }) => (typeof row.speed === 'number' ? row.speed.toFixed(2) : row.speed),
     },{
       key: 'NObs',
       name: 'NObs',
@@ -273,19 +311,36 @@ export function NeocpAsteroidsTable({
     const processBatches = async () => {
       // set counter to track progress
       setProgress(batches.length);
+      // Results reach the table at most every FLUSH_MS: each update re-runs
+      // the filters and redraws the map, and doing it for every object made
+      // the page stutter or freeze on long lists.
+      const FLUSH_MS = 2000;
+      let pending = {};
+      let lastFlush = Date.now();
+      const flush = () => {
+        if (Object.keys(pending).length === 0) return;
+        const chunk = pending;
+        pending = {};
+        lastFlush = Date.now();
+        setEphemerids((ee) => ({ ...ee, ...chunk }));
+      };
       for (const batch of batches) {
         try {
-          const result = await fetchEphemerides({ ...ephemParams, obj: batch });
-          setEphemerids((ee) => ({
-            ...ee,
-            ...result
-          }));
+          const result = await fetchEphemerides({ ...ephemParams, obj: batch }) || {};
+          // the MPC may return nothing for an object (e.g. all rows suppressed):
+          // record that, so the button does not ask again until it changes
+          for (const desig of batch) {
+            if (!result[desig]) result[desig] = { ephem: [], suppressedCount: 0, empty: true };
+          }
+          pending = { ...pending, ...result };
         } catch (e) {
           console.log(e);
         } finally {
-            setProgress((p) => p - 1);
+          setProgress((p) => p - 1);
         }
+        if (Date.now() - lastFlush >= FLUSH_MS) flush();
       }
+      flush();
       setLoading(false);
       setProgress(0);
     };
@@ -297,10 +352,10 @@ export function NeocpAsteroidsTable({
       <div className="controls">
         <div>
           <button title="aggiorna la lista degli asteroidi" disabled={!!(loading || loadingAsteroids)} onClick={() => setRefreshAsteroids(!refreshAsteroids)}><GiAsteroid /> Aggiorna asteroidi</button>
-          <button title="Carica le effemeridi di tutti i risultati in tabella" disabled={!!(loading || loadingAsteroids)} onClick={() => fetchAllEphemerides(features.map(f => f.properties.Temp_Desig))}><GiMoonOrbit />Carica effemeridi</button>
+          <button title="Carica le effemeridi di tutti i risultati in tabella" disabled={!!(loading || loadingAsteroids)} onClick={() => fetchAllEphemerides(features.map(f => f.properties.Temp_Desig).filter((d) => !ephemerids?.[d]))}><GiMoonOrbit />Carica effemeridi</button>
           {onOpenPlan && (
             <button title="Ordine di osservazione per stanotte, dagli oggetti filtrati" onClick={onOpenPlan}>
-              <FaListOl /> Piano
+              <FaListOl /> Piano<sup className="beta-sup">beta</sup>
             </button>
           )}
           <AsteroidFilter
@@ -318,7 +373,23 @@ export function NeocpAsteroidsTable({
           : (<div className="table-status">
             {filteredAsteroids?.features && asteroids?.features?.length > 0 && (
               <span className="chip" title="Oggetti che passano i filtri / oggetti in NEOCP">
-                <strong>{filteredAsteroids.features.length}</strong> / {asteroids.features.length} {asteroids.features.length === 1 ? 'oggetto' : 'oggetti'}
+                <strong>{filteredAsteroids.features.length}</strong> / {asteroids.features.length}<span className="long"> {asteroids.features.length === 1 ? 'oggetto' : 'oggetti'}</span>
+              </span>
+            )}
+            {neocpUpdatedAt && (
+              <span
+                className="chip"
+                title={autoUpdate ? 'Ultimo scaricamento della lista NEOCP; l’aggiornamento automatico è attivo.' : 'Ultimo scaricamento della lista NEOCP; l’aggiornamento automatico è in pausa.'}
+              >
+                <span className="long">lista delle </span>{neocpUpdatedAt.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}{autoUpdate ? '' : <span className="long"> · in pausa</span>}
+              </span>
+            )}
+            {hiddenByMotion > 0 && (
+              <span
+                className="chip warn"
+                title={`${hiddenByMotion} oggetti passano gli altri filtri ma si muovono ${filter.speedMax && filter.speedMin ? 'fuori dai limiti' : filter.speedMax ? 'più veloci del massimo' : 'più lenti del minimo'} impostato (${[filter.speedMin && `min ${filter.speedMin}`, filter.speedMax && `max ${filter.speedMax}`].filter(Boolean).join(', ')} ″/min). Il moto si conosce solo dalle effemeridi, quindi compaiono qui dopo averle caricate. Il limite si cambia in Filtri, sezione Moto apparente.`}
+              >
+                {hiddenByMotion} <span className="long">{hiddenByMotion === 1 ? 'escluso' : 'esclusi'} </span>per il moto
               </span>
             )}
             {selectedAsteroids.length > 0 && (
@@ -335,7 +406,7 @@ export function NeocpAsteroidsTable({
       <DataGrid
         className="rdg-dark"
         rowKeyGetter={rowKeyGetter}
-        columns={columns}
+        columns={columns.map((c) => withHelp(c))}
         rows={getSortedRows(rows, sortColumns)}
         sortColumns={sortColumns}
         onSortColumnsChange={setSortColumns}
