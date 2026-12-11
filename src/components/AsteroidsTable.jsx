@@ -119,13 +119,22 @@ export function NeocpAsteroidsTable({
       name: 'Temp_Desig',
       sortable: true,
       resizable: true,
-      renderCell: ({ row }) => (
-        <span className="desig-cell">
-          {row.Temp_Desig}
-          {badges[row.Temp_Desig] === 'new' && <span className="row-badge new" title="Avviso negli ultimi 30 minuti">NUOVO</span>}
-          {badges[row.Temp_Desig] === 'soon' && <span className="row-badge soon" title="Sta per sorgere sopra il tuo orizzonte">IN ARRIVO</span>}
-        </span>
-      ),
+      renderCell: ({ row }) => {
+        const badge = badges[row.Temp_Desig];
+        return (
+          <span className="desig-cell">
+            {badge && (
+              <span
+                className={`row-dot ${badge.kind}${badge.unseen ? ' pulse' : ''}`}
+                title={`Avviso delle ${new Date(badge.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}: ${badge.label}`}
+                aria-label={`Avviso: ${badge.label}`}
+                role="img"
+              />
+            )}
+            {row.Temp_Desig}
+          </span>
+        );
+      },
     }, {
       key: 'Score',
       width: 80,

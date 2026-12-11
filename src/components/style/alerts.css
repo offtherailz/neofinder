@@ -273,13 +273,28 @@
   align-items: center;
   gap: 6px;
 }
-.row-badge {
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0 5px;
-  border-radius: 4px;
-  line-height: 1.5;
+.desig-cell {
+  position: relative;
 }
-.row-badge.new { background: var(--ok); color: #04210f; }
-.row-badge.soon { background: #e0a526; color: #2b1d00; }
+.row-dot {
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  margin-top: -4.5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.row-dot.new { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.row-dot.soon { background: #e0a526; box-shadow: 0 0 6px #e0a526; }
+.row-dot.pulse {
+  animation: row-dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes row-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-dot.pulse { animation: none; }
+}

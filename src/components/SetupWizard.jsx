@@ -6,7 +6,7 @@ import './style/wizard.css';
 const STEPS = ['Dove osservi', 'Il tuo cielo', 'Strumento', 'Cosa riesci a prendere', 'Riepilogo'];
 
 const TWILIGHT_OPTIONS = [
-  { value: 'x', label: 'Mostra tutto (nessun limite)' },
+  { value: 'x', label: 'Nessun limite (anche col cielo chiaro)' },
   { value: 's', label: 'Dal tramonto all\'alba' },
   { value: 'c', label: 'Crepuscolo civile (Sole −6°)' },
   { value: 'n', label: 'Crepuscolo nautico (Sole −12°)' },
@@ -266,11 +266,11 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                 <span className="wizard-hint">Sotto questa altezza gli oggetti non vengono considerati osservabili. Tipico: 15–25°.</span>
               </label>
               <label className="wizard-field">
-                Effemeridi solo con il Sole sotto
+                Da quando il cielo è buio
                 <select value={d.sun} onChange={set('sun')}>
                   {TWILIGHT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
-                <span className="wizard-hint">Il MPC non restituisce le righe di effemeride in cui il cielo è ancora chiaro.</span>
+                <span className="wizard-hint">Vale per le effemeridi (il MPC omette gli orari col cielo ancora chiaro) e per inizio e fine della notte nel Piano. Nautico va bene per oggetti luminosi, astronomico per i deboli.</span>
               </label>
             </>
           )}

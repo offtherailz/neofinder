@@ -117,16 +117,20 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
     document.title = unread > 0 ? `(${unread}) ${base}` : base;
   }, [unread]);
 
-  /** desig -> 'new' | 'soon' for recent events, to badge table rows. */
+  /**
+   * desig -> { kind: 'new' | 'soon', unseen } for table rows: shown while the
+   * event is unseen (bell not opened yet), then for BADGE_FOR_MS more.
+   */
   const badges = useMemo(() => {
     const out = {};
     for (const e of events) {
-      if (now - e.at > BADGE_FOR_MS) break; // newest first
       if (out[e.desig] || e.kind === 'removed') continue;
-      out[e.desig] = e.kind === 'soon' ? 'soon' : 'new';
+      const unseen = e.at > seenAt;
+      if (!unseen && now - Math.max(e.at, seenAt) > BADGE_FOR_MS) continue;
+      out[e.desig] = { kind: e.kind === 'soon' ? 'soon' : 'new', unseen, label: EVENT_LABELS[e.kind], at: e.at };
     }
     return out;
-  }, [events, now]);
+  }, [events, now, seenAt]);
 
   const addRule = useCallback((fields) => {
     const rule = makeRule(fields);
