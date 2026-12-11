@@ -819,33 +819,74 @@ button.ghost {
   margin-top: 4px;
 }
 
-/* ── Tonight's twilight times ──────────────────────────── */
-.twilight-times {
-  font-size: 0.8rem;
+/* ── Twilight picker ───────────────────────────────────── */
+.twilight-picker {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px 8px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  min-width: 0;
+}
+.twilight-picker legend {
+  padding: 0 4px;
+  font-size: 0.85rem;
   color: var(--muted);
-  text-align: left;
 }
-.twilight-caption {
-  display: block;
-  margin-bottom: 4px;
+.twilight-picker label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #c9d3ec;
+  font-size: 0.88rem;
 }
-.twilight-times table {
-  border-collapse: collapse;
-  width: 100%;
+.twilight-picker label:hover {
+  background: var(--surface-2);
 }
-.twilight-times th,
-.twilight-times td {
-  padding: 2px 6px;
-  text-align: left;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.twilight-times tr.selected {
+.twilight-picker label.selected {
   background: var(--surface-3);
   color: var(--text);
-}
-.twilight-times tr.selected th {
   box-shadow: inset 3px 0 0 var(--accent);
+}
+.twilight-picker .tp-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.twilight-picker .tp-label small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.twilight-picker .tp-when {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 0.85rem;
+}
+.twilight-picker label:last-of-type .tp-when {
+  font-size: 0.75rem;
+  color: var(--muted);
+  max-width: 220px;
+}
+.twilight-picker .tp-caption {
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 4px 8px 0;
+}
+@media (max-width: 600px) {
+  .twilight-picker label {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .twilight-picker .tp-when {
+    grid-column: 2;
+    text-align: left;
+  }
 }
 
 .form-locked {
@@ -886,4 +927,21 @@ button.ghost {
   text-transform: uppercase;
   line-height: 1.6;
   vertical-align: middle;
+}
+
+/* Advanced settings: labels of different length wrap to one or two lines;
+   align the controls on the bottom edge so each row stays level. */
+.form-container .form-grid {
+  align-items: end;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+.form-container .form-label {
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.form-container .form-input,
+.form-container .form-select {
+  height: 32px;
 }

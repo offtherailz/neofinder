@@ -92,7 +92,6 @@ function RuleCard({ rule, horizonHeight, onChange, onRemove, onShowInTable, onRe
           <select
             value={rule.lookaheadMin}
             onChange={(e) => onChange({ lookaheadMin: Number(e.target.value) })}
-            disabled={!rule.filter?.horizon}
           >
             {LOOKAHEAD_OPTIONS.map((m) => <option key={m} value={m}>{m === 0 ? 'no, solo adesso' : `${m} min`}</option>)}
           </select>
@@ -101,7 +100,7 @@ function RuleCard({ rule, horizonHeight, onChange, onRemove, onShowInTable, onRe
           <legend>Avvisa per</legend>
           <label><input type="checkbox" checked={rule.triggers.newObject} onChange={() => setTrigger('newObject')} /> nuovi in NEOCP</label>
           <label><input type="checkbox" checked={rule.triggers.entersFilter} onChange={() => setTrigger('entersFilter')} /> già noti che entrano nei filtri</label>
-          <label><input type="checkbox" checked={rule.triggers.comingSoon} onChange={() => setTrigger('comingSoon')} disabled={!rule.lookaheadMin} /> in arrivo sopra l'orizzonte</label>
+          <label><input type="checkbox" checked={rule.triggers.comingSoon} onChange={() => setTrigger('comingSoon')} disabled={!rule.lookaheadMin} /> in arrivo (sorge o sta per fare buio)</label>
           <label><input type="checkbox" checked={rule.triggers.removed} onChange={() => setTrigger('removed')} /> usciti dalla NEOCP (senza suono)</label>
         </fieldset>
         <fieldset>

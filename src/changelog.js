@@ -8,7 +8,7 @@ const CHANGELOG = [
     date: '11 dicembre 2026, sera',
     items: [
       'Gli avvisi tengono conto di “Da quando il cielo è buio”: niente avvisi col cielo chiaro, e “in arrivo” anche quando sta per fare buio.',
-      'Orari dei crepuscoli di stanotte per la tua posizione, nella configurazione guidata e nelle impostazioni avanzate.',
+      'Scelta di “Da quando il cielo è buio” con gli orari di stanotte per la tua posizione, nella configurazione guidata e nelle impostazioni avanzate.',
       'Impostazioni avanzate più chiare: intervallo e inizio delle effemeridi modificabili, i parametri fissi spiegati.',
       'Gli avvisi sono segnati come “beta”: sono nuovi, segnalateci cosa non va.',
     ],

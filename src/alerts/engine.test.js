@@ -162,10 +162,13 @@ describe('dark sky', () => {
     expect(events.map((e) => [e.desig, e.kind])).toEqual([['EVE1', 'soon']]);
   });
 
-  it('a whole-sky rule ignores the time of day', () => {
-    const anywhere = makeRule({ name: 'Ovunque', filter: { horizon: false, scoreMin: '70' } });
-    const { state } = go([anywhere], [base], null, '2026-12-11T13:00:00Z');
-    const { events } = go([anywhere], [base, evening], state, '2026-12-11T14:00:00Z');
-    expect(events.map((e) => e.kind)).toEqual(['new']);
+  it('a whole-sky rule also waits for the dark', () => {
+    const anywhere = makeRule({ name: 'Ovunque', filter: { horizon: false, scoreMin: '70' }, lookaheadMin: 0 });
+    let { state } = go([anywhere], [base], null, '2026-12-11T13:00:00Z');
+    const day = go([anywhere], [base, evening], state, '2026-12-11T14:00:00Z');
+    expect(day.events).toEqual([]);
+    ({ state } = day);
+    const dusk = go([anywhere], [base, evening], state, '2026-12-11T17:10:00Z');
+    expect(dusk.events.map((e) => [e.desig, e.kind])).toEqual([['EVE1', 'enters']]);
   });
 });

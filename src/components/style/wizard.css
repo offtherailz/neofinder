@@ -358,3 +358,12 @@ button.primary:hover:not(:disabled) {
   font-style: italic;
   opacity: 1;
 }
+
+/* range inputs carry a default margin: with width 100% they pushed the
+   wizard body 2 px wider than its box and showed a horizontal scrollbar */
+.wizard-field input[type='range'] {
+  margin: 4px 0;
+}
+.wizard-body {
+  overflow-x: hidden;
+}

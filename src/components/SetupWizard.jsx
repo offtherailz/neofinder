@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaMapMarkerAlt, FaSearch, FaCheck } from 'react-icons/fa';
 import { loadObsCodes, searchObsCodes, nearbyObsCodes, samplingFromInstrument } from '../utils/obscodes';
-import TwilightTimes from './TwilightTimes';
+import TwilightPicker from './TwilightTimes';
 import './style/wizard.css';
 
 const STEPS = ['Dove osservi', 'Il tuo cielo', 'Strumento', 'Cosa riesci a prendere', 'Riepilogo'];
@@ -267,14 +267,7 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                 <input type="range" min="0" max="60" step="1" value={d.horizonHeight} onChange={set('horizonHeight')} />
                 <span className="wizard-hint">Sotto questa altezza gli oggetti non vengono considerati osservabili. Tipico: 15–25°.</span>
               </label>
-              <label className="wizard-field">
-                Da quando il cielo è buio
-                <select value={d.sun} onChange={set('sun')}>
-                  {TWILIGHT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-                <span className="wizard-hint">Vale per le effemeridi (il MPC omette gli orari col cielo ancora chiaro), per gli avvisi (niente avvisi col cielo chiaro) e per inizio e fine della notte nel Piano. Nautico va bene per oggetti luminosi, astronomico per i deboli. Con “nessun limite” avvisi e Piano usano il nautico.</span>
-              </label>
-              <TwilightTimes latitude={d.latitude} longitude={d.longitude} selected={d.sun} />
+              <TwilightPicker value={d.sun} onChange={(sun) => setD((prev) => ({ ...prev, sun }))} latitude={d.latitude} longitude={d.longitude} />
             </>
           )}
 

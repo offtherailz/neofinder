@@ -54,14 +54,16 @@ const desigOf = (f) => f?.properties?.Temp_Desig;
  * Designations that pass the rule filter at a given time.
  * ctx: { position: {latitude, longitude}, horizonHeight, ephemerids, sunLimit }
  *
- * A rule with the horizon zone means "observable from here": above the
- * horizon AND with a dark sky (Sun below ctx.sunLimit). Without the zone
- * the rule watches the whole sky at any hour.
+ * Every rule only matches while the sky is dark at the observer's site
+ * (Sun below ctx.sunLimit): an alert in daylight is of no use. The horizon
+ * zone adds "above the minimum altitude"; without it the rule watches the
+ * whole sky.
  */
 export function matchingAt(rule, features, ctx, time) {
   const filter = { ...rule.filter };
-  const canUseHorizon = filter.horizon && ctx.position?.latitude != null && ctx.position?.longitude != null;
-  if (canUseHorizon && Number.isFinite(ctx.sunLimit)
+  const hasSite = ctx.position?.latitude != null && ctx.position?.longitude != null;
+  const canUseHorizon = filter.horizon && hasSite;
+  if (hasSite && Number.isFinite(ctx.sunLimit)
     && sunAltitudeDeg(ctx.position.latitude, ctx.position.longitude, time) >= ctx.sunLimit) {
     return new Set();
   }
@@ -108,7 +110,8 @@ export function evaluateAlerts({ rules, features, state, ctx, now = new Date() }
     }
 
     const nowSet = matchingAt(rule, features, ctx, now);
-    const soonSet = rule.lookaheadMin > 0 && rule.filter.horizon
+    // looking ahead makes sense for rising objects and for the coming dusk
+    const soonSet = rule.lookaheadMin > 0
       ? matchingAt(rule, features, ctx, new Date(nowMs + rule.lookaheadMin * 60000))
       : new Set();
     const matched = {};
@@ -205,7 +208,7 @@ export function describeRule(rule, horizonHeight) {
       ? `sopra ${horizonHeight ?? 0}° col buio, o entro ${rule.lookaheadMin} min`
       : `sopra ${horizonHeight ?? 0}° col buio`);
   } else {
-    parts.push('tutto il cielo');
+    parts.push(rule.lookaheadMin > 0 ? `tutto il cielo, col buio o entro ${rule.lookaheadMin} min` : 'tutto il cielo, col buio');
   }
   return parts.join(' · ');
 }

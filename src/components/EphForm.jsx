@@ -30,8 +30,7 @@
  * @property {number} oalt - Minimum altitude (degrees) for output suppression.
  */
 import { DEFAULT_EPHEM_PARAMS } from '../constants';
-import { TWILIGHT_OPTIONS } from './SetupWizard';
-import TwilightTimes from './TwilightTimes';
+import TwilightPicker from './TwilightTimes';
 import './style/eph-form.css';
 export default function EphemMPCForm({ params, setParams, position }) {
 
@@ -84,20 +83,17 @@ export default function EphemMPCForm({ params, setParams, position }) {
           Inizio tra ore (start)
           <input type="number" name="start" min="0" value={params.start} onChange={handleChange} className="form-input" />
         </label>
-        <label className="form-label" title="Vale per effemeridi, avvisi e Piano. Con “nessun limite” avvisi e Piano usano il crepuscolo nautico.">
-          Da quando il cielo è buio (sun)
-          <select name="sun" value={params.sun} onChange={handleChange} className="form-select">
-            {TWILIGHT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </label>
         <label className="form-label" title="Il MPC omette le righe con l'oggetto più basso di così">
           Altezza minima ° (oalt)
           <input type="number" name="oalt" value={params.oalt} onChange={handleChange} className="form-input" />
         </label>
       </form>
-      {position && (
-        <TwilightTimes latitude={position.latitude} longitude={position.longitude} selected={params.sun} />
-      )}
+      <TwilightPicker
+        value={params.sun}
+        onChange={(sun) => setParams((prev) => ({ ...prev, sun }))}
+        latitude={position?.latitude}
+        longitude={position?.longitude}
+      />
 
       <details className="form-locked">
         <summary>Parametri fissi</summary>

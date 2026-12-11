@@ -95,8 +95,9 @@ function App() {
       positionSyncingEphemParams.current = true;
       setEphemParam(prev => ({
         ...prev,
-        lat: position.latitude,
-        long: position.longitude,
+        // 5 decimals is about 1 m: enough, and readable in the settings
+        lat: +Number(position.latitude).toFixed(5),
+        long: +Number(position.longitude).toFixed(5),
         alt: position.altitude ?? 0,
       }));
     }
