@@ -351,3 +351,10 @@ button.primary:hover:not(:disabled) {
   color: var(--text);
   font-family: var(--mono);
 }
+
+/* examples, not values: make that obvious */
+.wizard input::placeholder {
+  color: #5f6b8e;
+  font-style: italic;
+  opacity: 1;
+}

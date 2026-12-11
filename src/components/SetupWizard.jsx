@@ -239,15 +239,15 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                   <div className="wizard-row">
                     <label className="wizard-field">
                       Latitudine (°, nord positivo)
-                      <input type="number" step="any" value={d.latitude} onChange={set('latitude')} placeholder="44.10" />
+                      <input type="number" step="any" value={d.latitude} onChange={set('latitude')} placeholder="es. 44.10" />
                     </label>
                     <label className="wizard-field">
                       Longitudine (°, est positivo)
-                      <input type="number" step="any" value={d.longitude} onChange={set('longitude')} placeholder="9.82" />
+                      <input type="number" step="any" value={d.longitude} onChange={set('longitude')} placeholder="es. 9.82" />
                     </label>
                     <label className="wizard-field narrow">
                       Quota (m)
-                      <input type="number" step="1" value={d.altitude} onChange={set('altitude')} placeholder="0" />
+                      <input type="number" step="1" value={d.altitude} onChange={set('altitude')} placeholder="facoltativa" />
                     </label>
                   </div>
                   <button type="button" onClick={useGps}><FaMapMarkerAlt /> Usa la posizione del dispositivo</button>
@@ -288,16 +288,16 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
               </div>
               {d.instrumentMode === 'specs' ? (
                 <div className="wizard-grid">
-                  <label className="wizard-field">Focale effettiva (mm)<input type="number" step="any" value={d.focal} onChange={set('focal')} placeholder="1000" /></label>
-                  <label className="wizard-field">Dimensione pixel (µm)<input type="number" step="any" value={d.pixel} onChange={set('pixel')} placeholder="3.76" /></label>
-                  <label className="wizard-field">Pixel in larghezza<input type="number" step="1" value={d.sensorW} onChange={set('sensorW')} placeholder="6248" /></label>
-                  <label className="wizard-field">Pixel in altezza<input type="number" step="1" value={d.sensorH} onChange={set('sensorH')} placeholder="4176" /></label>
+                  <label className="wizard-field">Focale effettiva (mm)<input type="number" step="any" value={d.focal} onChange={set('focal')} placeholder="es. 1000" /></label>
+                  <label className="wizard-field">Dimensione pixel (µm)<input type="number" step="any" value={d.pixel} onChange={set('pixel')} placeholder="es. 3.76" /></label>
+                  <label className="wizard-field">Pixel in larghezza<input type="number" step="1" value={d.sensorW} onChange={set('sensorW')} placeholder="es. 6248" /></label>
+                  <label className="wizard-field">Pixel in altezza<input type="number" step="1" value={d.sensorH} onChange={set('sensorH')} placeholder="es. 4176" /></label>
                 </div>
               ) : (
                 <div className="wizard-grid">
-                  <label className="wizard-field">Campionamento (″/pixel)<input type="number" step="any" value={d.sampling} onChange={set('sampling')} placeholder="1.05" /></label>
-                  <label className="wizard-field">Campo, larghezza (′)<input type="number" step="any" value={d.fovWArcmin} onChange={set('fovWArcmin')} placeholder="42" /></label>
-                  <label className="wizard-field">Campo, altezza (′)<input type="number" step="any" value={d.fovHArcmin} onChange={set('fovHArcmin')} placeholder="35" /></label>
+                  <label className="wizard-field">Campionamento (″/pixel)<input type="number" step="any" value={d.sampling} onChange={set('sampling')} placeholder="es. 1.05" /></label>
+                  <label className="wizard-field">Campo, larghezza (′)<input type="number" step="any" value={d.fovWArcmin} onChange={set('fovWArcmin')} placeholder="es. 42" /></label>
+                  <label className="wizard-field">Campo, altezza (′)<input type="number" step="any" value={d.fovHArcmin} onChange={set('fovHArcmin')} placeholder="es. 35" /></label>
                 </div>
               )}
               <label className="wizard-field">
@@ -315,27 +315,27 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
 
           {step === 3 && (
             <>
-              <p className="wizard-lead">Diventano il filtro della tabella: vedi solo quello che il tuo strumento può davvero prendere. Lascia vuoto per non filtrare.</p>
+              <p className="wizard-lead">Diventano il filtro della tabella: vedi solo quello che il tuo strumento può davvero prendere. Un campo vuoto non filtra niente.</p>
               <div className="wizard-grid">
                 <label className="wizard-field">
                   Magnitudine limite (V massima)
-                  <input type="number" step="0.1" value={d.vMax} onChange={set('vMax')} placeholder="20.0" />
-                  <span className="wizard-hint">L'oggetto più debole che riesci a rilevare.</span>
+                  <input type="number" step="0.1" value={d.vMax} onChange={set('vMax')} placeholder="nessun limite" />
+                  <span className="wizard-hint">L'oggetto più debole che riesci a rilevare, per esempio 20.</span>
                 </label>
                 <label className="wizard-field">
                   Moto massimo (″/min)
-                  <input type="number" step="any" value={d.speedMax} onChange={set('speedMax')} placeholder="15" />
-                  <span className="wizard-hint">Si applica dopo aver caricato le effemeridi.</span>
+                  <input type="number" step="any" value={d.speedMax} onChange={set('speedMax')} placeholder="nessun limite" />
+                  <span className="wizard-hint">Per esempio 15. Si applica dopo aver caricato le effemeridi.</span>
                 </label>
                 <label className="wizard-field">
                   Score minimo
-                  <input type="number" step="1" min="0" max="100" value={d.scoreMin} onChange={set('scoreMin')} placeholder="65" />
-                  <span className="wizard-hint">Probabilità che sia un NEO, da 0 a 100.</span>
+                  <input type="number" step="1" min="0" max="100" value={d.scoreMin} onChange={set('scoreMin')} placeholder="nessun limite" />
+                  <span className="wizard-hint">Probabilità che sia un NEO, da 0 a 100: per esempio 65.</span>
                 </label>
                 <label className="wizard-field">
                   Non osservato da al massimo (giorni)
-                  <input type="number" step="0.1" min="0" value={d.notSeenMax} onChange={set('notSeenMax')} placeholder="2" />
-                  <span className="wizard-hint">Più tempo passa dall'ultima osservazione, più cresce l'incertezza sulla posizione.</span>
+                  <input type="number" step="0.1" min="0" value={d.notSeenMax} onChange={set('notSeenMax')} placeholder="nessun limite" />
+                  <span className="wizard-hint">Per esempio 2. Più tempo passa dall'ultima osservazione, più cresce l'incertezza sulla posizione.</span>
                 </label>
               </div>
               <fieldset className="wizard-notes">
