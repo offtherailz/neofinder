@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook, FaMagic } from 'react-icons/fa';
+import React, { useEffect, useRef, useState } from 'react';
+import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook, FaMagic, FaGift } from 'react-icons/fa';
 import UTCDateTimePicker from './UTCDateTimePicker';
 import './style/position.css';
 import Modal from './common/Modal';
@@ -51,6 +51,7 @@ const MyPosition = ({
   fovSize,
   setFovSize = () => {},
   onOpenWizard = () => {},
+  onOpenNews,
 }) => {
   const [, setError] = useState(null);
         const [showReferencesModal, setShowReferencesModal] = useState(false);
@@ -58,6 +59,21 @@ const MyPosition = ({
   const [isLoading, setIsLoading] = useState(false);
   const [showEphemParamsForm, setShowEphemParamsForm] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const close = (e) => {
+      if (e.type === 'keydown' ? e.key === 'Escape' : !menuRef.current?.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    };
+  }, [menuOpen]);
+  const menuAction = (fn) => () => { setMenuOpen(false); fn(); };
   const observatoryLocked = Number(ephemParams?.Parallax) === 1;
 
   const savedCameraSampling = getSetting(CONFIG_KEYS.CAMERA_SAMPLING);
@@ -156,12 +172,25 @@ const MyPosition = ({
         </button>
         <h2>Posizione</h2>&nbsp;&nbsp;
         <div className="position-viewer-buttons">
-          <button title="Configurazione guidata" onClick={onOpenWizard}>
-            <FaMagic />
-          </button>
-          <button title="Apri guida rapida" onClick={() => setShowHelp(true)}>
-            <FaQuestionCircle />
-          </button>
+          <div className="help-menu" ref={menuRef}>
+            <button
+              title="Aiuto e configurazione"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className={menuOpen ? 'button-active' : ''}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <FaQuestionCircle />
+            </button>
+            {menuOpen && (
+              <div className="help-menu-list" role="menu">
+                <button role="menuitem" onClick={menuAction(onOpenWizard)}><FaMagic /> Configurazione guidata</button>
+                <button role="menuitem" onClick={menuAction(() => setShowHelp(true))}><FaQuestionCircle /> Guida rapida</button>
+                <button role="menuitem" onClick={menuAction(() => setShowReferencesModal(true))}><FaBook /> Risorse e riferimenti</button>
+                {onOpenNews && <button role="menuitem" onClick={menuAction(onOpenNews)}><FaGift /> Novità</button>}
+              </div>
+            )}
+          </div>
           <button className={showEphemParamsForm ? "button-active" : ""} title="Apri configurazioni posizione e camera"
         onClick={() => setShowEphemParamsForm(!showEphemParamsForm)}
         disabled={isLoading}>
@@ -176,9 +205,6 @@ const MyPosition = ({
         onClick={() => setAutoUpdate(!autoUpdate)}>
           {autoUpdate ? <FaPause /> : <FaPlay />}
         </button>
-        <button title="Apri risorse e riferimenti" onClick={() => setShowReferencesModal(true)}>
-                  <FaBook />
-                </button>
         </div>
       </div>
       {!collapsed && (<div className="position-viewer-content">

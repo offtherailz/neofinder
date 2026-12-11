@@ -310,3 +310,44 @@ button.primary:hover:not(:disabled) {
     margin-bottom: 8px;
   }
 }
+
+.obs-nearby {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.obs-km {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wizard-notes {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 12px 10px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wizard-notes legend {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0 4px;
+}
+.wizard-notes label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #c9d3ec;
+}
+.wizard-notes input {
+  margin-top: 3px;
+}
+.wizard-notes strong {
+  color: var(--text);
+  font-family: var(--mono);
+}

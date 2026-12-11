@@ -707,3 +707,93 @@ footer br {
   margin: 0 6px;
   vertical-align: middle;
 }
+
+/* ── Help menu in the position panel ───────────────────── */
+.help-menu {
+  position: relative;
+  display: inline-flex;
+}
+.help-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 500;
+  min-width: 230px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+.help-menu-list button {
+  justify-content: flex-start;
+  gap: 10px;
+  border: none;
+  background: none;
+  padding: 9px 10px;
+  font-size: 0.9rem;
+  text-align: left;
+  white-space: nowrap;
+}
+.help-menu-list button svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+@media (max-width: 768px) {
+  .help-menu-list {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+  }
+  .help-menu-list button {
+    padding: 12px;
+    font-size: 1rem;
+  }
+}
+
+/* ── Update banner and news ────────────────────────────── */
+.update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  font-size: 0.9rem;
+}
+button.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--muted);
+}
+.news h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.news h2 svg {
+  color: var(--accent);
+}
+.news ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.news li {
+  margin-bottom: 0.35rem;
+}
+.news li::marker {
+  color: var(--accent);
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaMapMarkerAlt, FaSearch, FaCheck } from 'react-icons/fa';
-import { loadObsCodes, searchObsCodes, samplingFromInstrument } from '../utils/obscodes';
+import { loadObsCodes, searchObsCodes, nearbyObsCodes, samplingFromInstrument } from '../utils/obscodes';
 import './style/wizard.css';
 
 const STEPS = ['Dove osservi', 'Il tuo cielo', 'Strumento', 'Cosa riesci a prendere', 'Riepilogo'];
@@ -44,6 +44,10 @@ export function wizardDraftFromSettings({ position, ephemParams, horizonHeight, 
     vMax: filter?.vMax ?? '',
     speedMax: filter?.speedMax ?? '',
     scoreMin: filter?.scoreMin ?? '',
+    notSeenMax: filter?.notSeenMax ?? '',
+    noteS: filter?.noteS ?? true,
+    noteB: filter?.noteB ?? true,
+    notePCCP: filter?.notePCCP ?? true,
   };
 }
 
@@ -98,6 +102,10 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
   }, [open, onClose]);
 
   const results = useMemo(() => searchObsCodes(obsList, query), [obsList, query]);
+  const nearby = useMemo(
+    () => (d.mode === 'obscode' && d.obscode ? nearbyObsCodes(obsList, d.latitude, d.longitude, 25, d.obscode).slice(0, 8) : []),
+    [obsList, d.mode, d.obscode, d.latitude, d.longitude]
+  );
   const instr = deriveInstrument(d);
   const set = (field) => (e) => setD((prev) => ({ ...prev, [field]: e.target.value }));
 
@@ -178,7 +186,7 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                         autoFocus
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="es. K78 oppure La Spezia"
+                        placeholder="es. K78, La Spezia, Viseggi"
                       />
                     </span>
                   </label>
@@ -208,6 +216,22 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                       </p>
                     )}
                   </div>
+                  {nearby.length > 0 && !query && (
+                    <div className="obs-nearby">
+                      <span className="wizard-hint">Altri osservatori entro 25 km:</span>
+                      <ul className="obs-results">
+                        {nearby.map((o) => (
+                          <li key={o.code}>
+                            <button type="button" onClick={() => pickObservatory(o)}>
+                              <code>{o.code}</code>
+                              <span>{o.name}</span>
+                              <span className="obs-km">{fmt(o.km, 1)} km</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>
@@ -307,7 +331,28 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                   <input type="number" step="1" min="0" max="100" value={d.scoreMin} onChange={set('scoreMin')} placeholder="65" />
                   <span className="wizard-hint">Probabilità che sia un NEO, da 0 a 100.</span>
                 </label>
+                <label className="wizard-field">
+                  Non osservato da al massimo (giorni)
+                  <input type="number" step="0.1" min="0" value={d.notSeenMax} onChange={set('notSeenMax')} placeholder="2" />
+                  <span className="wizard-hint">Più tempo passa dall'ultima osservazione, più cresce l'incertezza sulla posizione.</span>
+                </label>
               </div>
+              <fieldset className="wizard-notes">
+                <legend>Oggetti con note del MPC</legend>
+                <label>
+                  <input type="checkbox" checked={d.noteS} onChange={() => setD({ ...d, noteS: !d.noteS })} />
+                  <span><strong>S</strong> · forse in orbita geocentrica, potrebbe essere rimosso presto</span>
+                </label>
+                <label>
+                  <input type="checkbox" checked={d.noteB} onChange={() => setD({ ...d, noteB: !d.noteB })} />
+                  <span><strong>B</strong> · tracklet dubbio o orbita non riuscita: l'effemeride può essere sbagliata</span>
+                </label>
+                <label>
+                  <input type="checkbox" checked={d.notePCCP} onChange={() => setD({ ...d, notePCCP: !d.notePCCP })} />
+                  <span><strong>PCCP</strong> · possibile cometa</span>
+                </label>
+                <span className="wizard-hint">Togli la spunta per nasconderli dalla tabella.</span>
+              </fieldset>
             </>
           )}
 
@@ -336,6 +381,10 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                   num(d.vMax) != null && `V ≤ ${d.vMax}`,
                   num(d.speedMax) != null && `moto ≤ ${d.speedMax}″/min`,
                   num(d.scoreMin) != null && `score ≥ ${d.scoreMin}`,
+                  num(d.notSeenMax) != null && `visto negli ultimi ${d.notSeenMax} g`,
+                  !d.noteS && 'senza S',
+                  !d.noteB && 'senza B',
+                  !d.notePCCP && 'senza PCCP',
                   `sopra ${d.horizonHeight}°`,
                 ].filter(Boolean).join(' · ')}
                 <button type="button" className="link-btn" onClick={() => setStep(3)}>modifica</button>

@@ -11,6 +11,10 @@ import Sidebar from './components/common/SideBar';
 import EphemTable from './components/EphemTable';
 import SetupWizard, { wizardDraftFromSettings } from './components/SetupWizard';
 import { geodeticLatitude } from './utils/obscodes';
+import useUpdateCheck from './hooks/useUpdateCheck';
+import CHANGELOG from './changelog';
+import Modal from './components/common/Modal';
+import { FaSyncAlt, FaGift } from 'react-icons/fa';
 import logo from './logo192.png';
 
 const HORIZON_RESOLUTION = 360; // points
@@ -335,6 +339,26 @@ function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [showWizard]);
 
+  // New version published while the page is open: offer a reload, never force it.
+  const updateAvailable = useUpdateCheck();
+  const [updateDismissed, setUpdateDismissed] = useState(false);
+
+  // "What's new" opens once after an update. First-time visitors get the
+  // wizard instead, so for them the current news is just marked as seen.
+  const latestNewsId = CHANGELOG[0]?.id;
+  const [showNews, setShowNews] = useState(() => {
+    const seen = getSetting(CONFIG_KEYS.SEEN_NEWS);
+    if (!seen) {
+      saveSetting(CONFIG_KEYS.SEEN_NEWS, latestNewsId);
+      return false;
+    }
+    return seen !== latestNewsId;
+  });
+  const closeNews = () => {
+    saveSetting(CONFIG_KEYS.SEEN_NEWS, latestNewsId);
+    setShowNews(false);
+  };
+
   const applyWizard = (d) => {
     const n = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
     const horizon = n(d.horizonHeight) ?? 0;
@@ -380,9 +404,12 @@ function App() {
 
     setFilter((prev) => {
       const next = { ...prev, horizon: true };
-      for (const key of ['vMax', 'speedMax', 'scoreMin']) {
+      for (const key of ['vMax', 'speedMax', 'scoreMin', 'notSeenMax']) {
         if (n(d[key]) != null) next[key] = String(n(d[key]));
         else delete next[key];
+      }
+      for (const key of ['noteS', 'noteB', 'notePCCP']) {
+        next[key] = !!d[key];
       }
       return next;
     });
@@ -440,6 +467,7 @@ function App() {
           fovSize={fovSize}
           setFovSize={setFovSize}
           onOpenWizard={() => setShowWizard(true)}
+          onOpenNews={() => setShowNews(true)}
         /></div>
       <main ref={mainRef}>
         <div className="app-map-wrapper" style={{ flex: 1, minHeight: 0 }}>
@@ -500,6 +528,26 @@ function App() {
           Dati <a href="https://www.minorplanetcenter.net/">IAU Minor Planet Center</a> · <a href="https://github.com/offtherailz">@offtherailz</a> · <a href="https://www.astrofilispezzini.org/">AAS</a>
         </span>
       </footer>
+      {updateAvailable && !updateDismissed && (
+        <div className="update-banner" role="status">
+          <span>È disponibile una nuova versione di NEO Finder.</span>
+          <button className="primary" onClick={() => window.location.reload()}><FaSyncAlt /> Aggiorna</button>
+          <button className="ghost" onClick={() => setUpdateDismissed(true)}>Più tardi</button>
+        </div>
+      )}
+      <Modal open={showNews} onClose={closeNews}>
+        <div className="help-guide news">
+          <h2><FaGift /> Novità</h2>
+          {CHANGELOG.map((entry) => (
+            <section key={entry.id}>
+              <h3>{entry.date}</h3>
+              <ul>
+                {entry.items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </Modal>
       <SetupWizard
         open={showWizard}
         initialDraft={wizardDraft}

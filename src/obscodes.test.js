@@ -1,4 +1,4 @@
-import { parseObsCodesText, searchObsCodes, samplingFromInstrument } from './utils/obscodes';
+import { parseObsCodesText, searchObsCodes, nearbyObsCodes, samplingFromInstrument } from './utils/obscodes';
 import { deriveInstrument } from './components/SetupWizard';
 
 const sample = `<pre>
@@ -50,5 +50,25 @@ describe('instrument maths', () => {
     expect(r.sampling).toBe(1.05);
     expect(r.fovW).toBeCloseTo(0.7, 5);
     expect(r.fovH).toBeCloseTo(35 / 60, 5);
+  });
+});
+
+describe('loose search and nearby observatories', () => {
+  const list = parseObsCodesText(`${sample}
+126   9.790150.718943+0.692828Monte Viseggi L. Zannoni Observatory
+R95   9.790450.718941+0.692828Fiammetta Observatory, La Spezia
+`);
+
+  it('ignores doubled letters, case and accents', () => {
+    expect(searchObsCodes(list, 'zanoni').map((o) => o.code)).toEqual(['126']);
+    expect(searchObsCodes(list, 'VISEGGI zannoni').map((o) => o.code)).toEqual(['126']);
+  });
+
+  it('lists observatories close to the chosen one, nearest first', () => {
+    const k78 = list.find((o) => o.code === 'K78');
+    const near = nearbyObsCodes(list, k78.latitude, k78.longitude, 25, 'K78');
+    expect(near.map((o) => o.code)).toEqual(expect.arrayContaining(['126', 'R95', 'M17']));
+    expect(near.map((o) => o.code)).not.toContain('000');
+    expect(near[0].km).toBeLessThanOrEqual(near[near.length - 1].km);
   });
 });

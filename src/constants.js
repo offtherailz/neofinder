@@ -12,6 +12,7 @@ export const CONFIG_KEYS = {
     FOV_SIZE: 'fovSize',
     INSTRUMENT: 'instrument',
     WIZARD_DONE: 'wizardDone',
+    SEEN_NEWS: 'seenNews',
 };
 
 /** Default camera field of view in degrees: 42' × 35' */

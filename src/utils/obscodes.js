@@ -71,13 +71,50 @@ export async function loadObsCodes() {
   return pendingRequest;
 }
 
-/** Match by code prefix first, then by name substring. */
+/**
+ * Loose form for name matching: lower case, no accents or punctuation,
+ * and doubled letters collapsed, so "Zanoni" finds "Zannoni".
+ */
+export function looseName(text = '') {
+  return text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/([a-z])\1+/g, '$1')
+    .trim();
+}
+
+/** Match by code prefix first, then by name: every word of the query must appear. */
 export function searchObsCodes(list, query, limit = 30) {
   const q = query.trim().toLowerCase();
   if (!q || !list) return [];
+  const words = looseName(q).split(' ').filter(Boolean);
   const byCode = list.filter((o) => o.code.toLowerCase().startsWith(q));
-  const byName = list.filter((o) => !byCode.includes(o) && o.name.toLowerCase().includes(q));
+  const byName = list.filter((o) => {
+    if (byCode.includes(o)) return false;
+    const name = looseName(o.name);
+    return words.length > 0 && words.every((w) => name.includes(w));
+  });
   return [...byCode, ...byName].slice(0, limit);
+}
+
+/** Great-circle distance in km. */
+export function distanceKm(lat1, lon1, lat2, lon2) {
+  const r = Math.PI / 180;
+  const a = Math.sin(((lat2 - lat1) * r) / 2) ** 2
+    + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(((lon2 - lon1) * r) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Observatories within radiusKm of a point, nearest first. */
+export function nearbyObsCodes(list, latitude, longitude, radiusKm = 25, excludeCode) {
+  if (!list || !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) return [];
+  return list
+    .filter((o) => o.code !== excludeCode)
+    .map((o) => ({ ...o, km: distanceKm(Number(latitude), Number(longitude), o.latitude, o.longitude) }))
+    .filter((o) => o.km <= radiusKm)
+    .sort((a, b) => a.km - b.km);
 }
 
 /** Camera sampling in arcsec/pixel from pixel size (µm) and focal length (mm). */
