@@ -1,0 +1,98 @@
+.plan-panel {
+  height: 100%;
+  overflow: auto;
+  padding: 12px 14px 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.plan-empty,
+.plan-hint,
+.plan-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.plan-summary {
+  color: var(--text);
+}
+.plan-controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.plan-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-right: auto;
+}
+.plan-controls input {
+  width: 110px;
+}
+.plan-blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan-blocks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--border);
+}
+.plan-time {
+  display: flex;
+  flex-direction: column;
+  width: 3.4em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  flex-shrink: 0;
+}
+.plan-time small {
+  color: var(--muted);
+}
+.plan-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.plan-main code {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.plan-visit {
+  margin-left: 8px;
+  font-size: 0.72rem;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+.plan-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.plan-actions {
+  display: flex;
+  gap: 4px;
+}
+.plan-excluded {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.plan-excluded summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.plan-excluded p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}

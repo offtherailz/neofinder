@@ -14,9 +14,10 @@ import { geodeticLatitude } from './utils/obscodes';
 import useUpdateCheck from './hooks/useUpdateCheck';
 import CHANGELOG from './changelog';
 import Modal from './components/common/Modal';
-import { FaSyncAlt, FaGift, FaBell } from 'react-icons/fa';
+import { FaSyncAlt, FaGift, FaBell, FaListOl } from 'react-icons/fa';
 import useAlerts from './alerts/useAlerts';
 import AlertsPanel from './components/AlertsPanel';
+import PlanPanel from './components/PlanPanel';
 import logo from './logo192.png';
 
 const HORIZON_RESOLUTION = 360; // points
@@ -274,6 +275,7 @@ function App() {
 
   // Alerts: rules are evaluated on every NEOCP download.
   const [showAlerts, setShowAlerts] = useState(false);
+  const [showPlan, setShowPlan] = useState(false);
   const alerts = useAlerts({
     asteroids,
     position,
@@ -546,6 +548,7 @@ function App() {
           setFilter={setFilter}
           onCenterMap={centerMap}
           badges={alerts.badges}
+          onOpenPlan={() => setShowPlan(true)}
           onCreateAlert={() => createAlertFromFilter(filter)}
         />
         </div>
@@ -588,6 +591,27 @@ function App() {
           setShowWizard(false);
         }}
       />
+      <Sidebar
+        title={<span className="sidebar-title-icon"><FaListOl /> Piano della notte</span>}
+        isOpen={showPlan}
+        setIsOpen={setShowPlan}
+        position="right"
+        width={560}
+      >
+        {showPlan && (
+          <PlanPanel
+            features={filteredAsteroids?.features}
+            ephemerids={ephemerids}
+            position={position}
+            horizonHeight={horizonHeight}
+            ephemParams={ephemParams}
+            maxOffsetArcsec={maxOffsetArcsec}
+            filter={filter}
+            onCenter={centerMap}
+            onEphemerides={(desig) => { setShowPlan(false); setShowEphemName(desig); }}
+          />
+        )}
+      </Sidebar>
       <Sidebar
         title={<span className="sidebar-title-icon"><FaBell /> Avvisi</span>}
         isOpen={showAlerts}

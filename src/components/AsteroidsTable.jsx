@@ -6,6 +6,7 @@ import './style/asteroid-table.css';
 import { applyAsteroidsFilter } from '../utils/utils';
 import { GiAsteroid, GiMoonOrbit } from 'react-icons/gi';
 import { SlTarget } from "react-icons/sl";
+import { FaListOl } from "react-icons/fa";
 import { fetchEphemerides } from '../api/neocp';
 import AsteroidFilter from './AstFilter';
 
@@ -71,6 +72,7 @@ export function NeocpAsteroidsTable({
     onCenterMap = null,
     badges = {},
     onCreateAlert,
+    onOpenPlan,
 }) {
   const [sortColumns, setSortColumns] = useState([]);
   const [loading, setLoading] = useState();
@@ -287,6 +289,11 @@ export function NeocpAsteroidsTable({
         <div>
           <button title="aggiorna la lista degli asteroidi" disabled={!!(loading || loadingAsteroids)} onClick={() => setRefreshAsteroids(!refreshAsteroids)}><GiAsteroid /> Aggiorna asteroidi</button>
           <button title="Carica le effemeridi di tutti i risultati in tabella" disabled={!!(loading || loadingAsteroids)} onClick={() => fetchAllEphemerides(features.map(f => f.properties.Temp_Desig))}><GiMoonOrbit />Carica effemeridi</button>
+          {onOpenPlan && (
+            <button title="Ordine di osservazione per stanotte, dagli oggetti filtrati" onClick={onOpenPlan}>
+              <FaListOl /> Piano
+            </button>
+          )}
           <AsteroidFilter
             filter={filter}
             setFilter={setFilter}
