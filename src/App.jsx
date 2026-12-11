@@ -9,6 +9,8 @@ import { getSetting, saveSetting } from './persistence';
 import { CONFIG_KEYS, DEFAULT_CAMERA_SAMPLING, DEFAULT_EPHEM_PARAMS, DEFAULT_MAX_OFFSET_ARCSEC, DEFAULT_FOV_SIZE } from './constants';
 import Sidebar from './components/common/SideBar';
 import EphemTable from './components/EphemTable';
+import SetupWizard, { wizardDraftFromSettings } from './components/SetupWizard';
+import { geodeticLatitude } from './utils/obscodes';
 import logo from './logo192.png';
 
 const HORIZON_RESOLUTION = 360; // points
@@ -148,7 +150,7 @@ function App() {
       if (!Number.isFinite(longitudeEast) || !Number.isFinite(rhoCosPhi) || !Number.isFinite(rhoSinPhi)) {
         return;
       }
-      const latitude = (Math.atan2(rhoSinPhi, rhoCosPhi) * 180) / Math.PI;
+      const latitude = geodeticLatitude(rhoCosPhi, rhoSinPhi);
       const longitude = normalizeLongitude(longitudeEast);
       setPosition((prev) => {
         const prevAltitude = prev?.altitude ?? 0;
@@ -321,6 +323,82 @@ function App() {
     console.log("Settings saved");
 
   };
+  // First visit: nothing configured yet, so open the setup wizard.
+  // People who already use the app keep their settings and are not interrupted.
+  const [showWizard, setShowWizard] = useState(() =>
+    !getSetting(CONFIG_KEYS.WIZARD_DONE) && !getSetting(CONFIG_KEYS.SAVED_POSITION)
+  );
+  const wizardDraft = useMemo(() => wizardDraftFromSettings({
+    position, ephemParams, horizonHeight, cameraSampling, fovSize, maxOffsetArcsec, filter,
+    instrument: getSetting(CONFIG_KEYS.INSTRUMENT),
+  // recomputed each time the wizard opens
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [showWizard]);
+
+  const applyWizard = (d) => {
+    const n = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
+    const horizon = n(d.horizonHeight) ?? 0;
+    const nextParams = {
+      ...ephemParams,
+      sun: d.sun,
+      oalt: horizon,
+      mot: 'm', // the wizard's motion limit is in arcsec/min
+    };
+    if (d.mode === 'obscode') {
+      nextParams.Parallax = 1;
+      nextParams.obscode = String(d.obscode).toUpperCase();
+      if (n(d.latitude) != null && n(d.longitude) != null) {
+        setPosition((prev) => ({ latitude: n(d.latitude), longitude: n(d.longitude), altitude: prev?.altitude ?? 0 }));
+      }
+    } else {
+      const pos = { latitude: n(d.latitude), longitude: n(d.longitude), altitude: n(d.altitude) ?? 0 };
+      nextParams.Parallax = 2;
+      nextParams.lat = pos.latitude;
+      nextParams.long = pos.longitude;
+      nextParams.alt = pos.altitude;
+      setPosition(pos);
+    }
+    setEphemParam(nextParams);
+    // the position effect may skip saving ephemParams, so save explicitly
+    saveSetting(CONFIG_KEYS.EPHEM_PARAMS, nextParams);
+
+    setHorizonHeight(horizon);
+    setActiveHorizon(true);
+
+    const { sampling, fovW, fovH } = d.derived;
+    // camera values are otherwise saved only by the settings "Salva" button
+    if (sampling) {
+      const nextSampling = +sampling.toFixed(4);
+      setCameraSampling(nextSampling);
+      saveSetting(CONFIG_KEYS.CAMERA_SAMPLING, nextSampling);
+    }
+    if (n(d.maxOffsetArcsec) > 0) {
+      setMaxOffsetArcsec(n(d.maxOffsetArcsec));
+      saveSetting(CONFIG_KEYS.MAX_OFFSET_ARCSEC, n(d.maxOffsetArcsec));
+    }
+    if (fovW && fovH) setFovSize({ width: fovW, height: fovH });
+
+    setFilter((prev) => {
+      const next = { ...prev, horizon: true };
+      for (const key of ['vMax', 'speedMax', 'scoreMin']) {
+        if (n(d[key]) != null) next[key] = String(n(d[key]));
+        else delete next[key];
+      }
+      return next;
+    });
+
+    saveSetting(CONFIG_KEYS.INSTRUMENT, {
+      obsName: d.obsName,
+      focal: d.instrumentMode === 'specs' ? d.focal : '',
+      pixel: d.pixel,
+      sensorW: d.sensorW,
+      sensorH: d.sensorH,
+    });
+    saveSetting(CONFIG_KEYS.HORIZON_HEIGHT, horizon);
+    saveSetting(CONFIG_KEYS.WIZARD_DONE, true);
+    setShowWizard(false);
+  };
+
   return (
     <div className="App">
       <header className="App-header">
@@ -361,6 +439,7 @@ function App() {
           setMaxOffsetArcsec={setMaxOffsetArcsec}
           fovSize={fovSize}
           setFovSize={setFovSize}
+          onOpenWizard={() => setShowWizard(true)}
         /></div>
       <main ref={mainRef}>
         <div className="app-map-wrapper" style={{ flex: 1, minHeight: 0 }}>
@@ -421,6 +500,15 @@ function App() {
           Dati <a href="https://www.minorplanetcenter.net/">IAU Minor Planet Center</a> · <a href="https://github.com/offtherailz">@offtherailz</a> · <a href="https://www.astrofilispezzini.org/">AAS</a>
         </span>
       </footer>
+      <SetupWizard
+        open={showWizard}
+        initialDraft={wizardDraft}
+        onApply={applyWizard}
+        onClose={() => {
+          saveSetting(CONFIG_KEYS.WIZARD_DONE, true);
+          setShowWizard(false);
+        }}
+      />
       <Sidebar
         title={`Effemeridi di ${showEphemName}`}
         isOpen={showEphemName}

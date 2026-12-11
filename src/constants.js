@@ -10,6 +10,8 @@ export const CONFIG_KEYS = {
     CAMERA_SAMPLING: 'cameraSampling',
     MAX_OFFSET_ARCSEC: 'maxOffsetArcsec',
     FOV_SIZE: 'fovSize',
+    INSTRUMENT: 'instrument',
+    WIZARD_DONE: 'wizardDone',
 };
 
 /** Default camera field of view in degrees: 42' × 35' */

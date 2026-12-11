@@ -694,3 +694,16 @@ footer br {
     height: 5px;
   }
 }
+
+.help-wizard {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+.help-wizard button {
+  margin: 0 6px;
+  vertical-align: middle;
+}

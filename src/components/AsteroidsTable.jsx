@@ -283,7 +283,7 @@ export function NeocpAsteroidsTable({
             setFilter={setFilter}
             />
         </div>
-        <div className="table-status">
+        <div className="table-status-area">
         {loading || loadingAsteroids
           ?(<>
             {loadingAsteroids ? 'Caricamento asteroidi...' : null}

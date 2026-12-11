@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook, FaMagic } from 'react-icons/fa';
 import UTCDateTimePicker from './UTCDateTimePicker';
 import './style/position.css';
 import Modal from './common/Modal';
@@ -50,6 +50,7 @@ const MyPosition = ({
   setMaxOffsetArcsec = () => {},
   fovSize,
   setFovSize = () => {},
+  onOpenWizard = () => {},
 }) => {
   const [, setError] = useState(null);
         const [showReferencesModal, setShowReferencesModal] = useState(false);
@@ -155,6 +156,9 @@ const MyPosition = ({
         </button>
         <h2>Posizione</h2>&nbsp;&nbsp;
         <div className="position-viewer-buttons">
+          <button title="Configurazione guidata" onClick={onOpenWizard}>
+            <FaMagic />
+          </button>
           <button title="Apri guida rapida" onClick={() => setShowHelp(true)}>
             <FaQuestionCircle />
           </button>
@@ -363,6 +367,14 @@ const MyPosition = ({
       <Modal open={showHelp} onClose={() => { setShowHelp(false); }}>
         <div className="help-guide">
           <h2>Guida rapida</h2>
+
+          <p className="help-wizard">
+            Il modo più rapido per configurare posizione, cielo e strumento è la
+            <button type="button" className="primary" onClick={() => { setShowHelp(false); onOpenWizard(); }}>
+              <FaMagic /> Configurazione guidata
+            </button>
+            I passi qui sotto spiegano le stesse impostazioni a mano.
+          </p>
 
           <section>
             <h3>Configurazione iniziale</h3>
