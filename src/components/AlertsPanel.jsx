@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { FaBell, FaCrosshairs, FaTrash, FaPlus, FaFilter, FaTable, FaVolumeUp, FaPlay } from 'react-icons/fa';
+import { FaBell, FaCrosshairs, FaTrash, FaPlus, FaFilter, FaTable, FaVolumeUp, FaPlay, FaMobileAlt, FaPaperPlane, FaRedo } from 'react-icons/fa';
+import { newPhoneTopic, NTFY_DEFAULT_SERVER } from '../alerts/useAlerts';
 import { GiMoonOrbit } from 'react-icons/gi';
 import { describeRule, EVENT_LABELS } from '../alerts/engine';
 import './style/alerts.css';
@@ -107,6 +108,7 @@ function RuleCard({ rule, horizonHeight, onChange, onRemove, onShowInTable, onRe
           <legend>Come</legend>
           <label><input type="checkbox" checked={rule.notify.sound} onChange={() => setNotify('sound')} /> suono</label>
           <label><input type="checkbox" checked={rule.notify.system} onChange={() => setNotify('system')} /> notifica di sistema</label>
+          <label><input type="checkbox" checked={rule.notify.phone !== false} onChange={() => onChange({ notify: { ...rule.notify, phone: rule.notify.phone === false } })} /> telefono (se attivo)</label>
         </fieldset>
       </div>
       <div className="alert-rule-actions">
@@ -118,6 +120,63 @@ function RuleCard({ rule, horizonHeight, onChange, onRemove, onShowInTable, onRe
         </button>
       </div>
     </li>
+  );
+}
+
+function PhoneSection({ phone, setPhone, testPhone }) {
+  const [status, setStatus] = useState(null);
+  const enable = () => setPhone({ ...phone, enabled: !phone.enabled, topic: phone.topic || newPhoneTopic() });
+  const test = async () => {
+    setStatus('invio…');
+    setStatus((await testPhone()) ? 'Inviata: controlla il telefono.' : 'Invio non riuscito: controlla la connessione e il nome del canale.');
+  };
+  return (
+    <section className="alerts-phone">
+      <div className="alerts-phone-head">
+        <label className="switch" title={phone.enabled ? 'Attivo' : 'Spento'}>
+          <input type="checkbox" checked={phone.enabled} onChange={enable} />
+          <span />
+        </label>
+        <strong><FaMobileAlt /> Sul telefono</strong>
+      </div>
+      <p className="alerts-hint">
+        Con questa pagina aperta (per esempio sul PC), gli avvisi arrivano anche sul telefono tramite l'app
+        gratuita <a href="https://ntfy.sh/" target="_blank" rel="noopener noreferrer">ntfy</a> (Android e iPhone).
+      </p>
+      {phone.enabled && (
+        <>
+          <ol className="alerts-phone-steps">
+            <li>Installa l'app <strong>ntfy</strong> sul telefono.</li>
+            <li>Nell'app tocca <strong>+</strong> e iscriviti al canale qui sotto.</li>
+            <li>Premi <strong>Invia prova</strong>.</li>
+          </ol>
+          <div className="alerts-phone-topic">
+            <code>{phone.topic}</code>
+            <button className="ghost" title="Copia il nome del canale" onClick={() => navigator.clipboard?.writeText(phone.topic)}>Copia</button>
+            <button
+              className="ghost"
+              title="Nuovo nome: il telefono dovrà iscriversi di nuovo"
+              onClick={() => window.confirm('Generare un nuovo canale? Il telefono dovrà iscriversi di nuovo.') && setPhone({ ...phone, topic: newPhoneTopic() })}
+            >
+              <FaRedo />
+            </button>
+            <button onClick={test}><FaPaperPlane /> Invia prova</button>
+          </div>
+          {status && <p className="alerts-hint">{status}</p>}
+          <details className="alerts-phone-adv">
+            <summary>Avanzate</summary>
+            <label>
+              Server ntfy
+              <input value={phone.server || NTFY_DEFAULT_SERVER} onChange={(e) => setPhone({ ...phone, server: e.target.value })} />
+            </label>
+            <p className="alerts-hint">
+              Il canale è privato solo finché il nome resta segreto: i messaggi contengono sigla, score, V e nome della regola.
+              Puoi usare un server ntfy tuo al posto di ntfy.sh.
+            </p>
+          </details>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -143,6 +202,7 @@ function RulesTab({ alerts, horizonHeight, autoUpdate, setAutoUpdate, tableFilte
         {permission === 'unsupported' && <span className="warn">Questo browser non supporta le notifiche: resta il suono.</span>}
         <button onClick={testAlert} title="Fa suonare un avviso di prova"><FaVolumeUp /> Prova</button>
       </div>
+      <PhoneSection phone={alerts.phone} setPhone={alerts.setPhone} testPhone={alerts.testPhone} />
       <p className="alerts-hint">
         Gli avvisi funzionano finché la pagina è aperta, anche in un'altra scheda. Una regola nuova parte
         dal prossimo aggiornamento e non segnala gli oggetti già in lista.

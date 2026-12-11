@@ -17,6 +17,7 @@ export const CONFIG_KEYS = {
     ALERT_EVENTS: 'alertEvents',
     ALERT_STATE: 'alertState',
     ALERT_SEEN_AT: 'alertSeenAt',
+    ALERT_PHONE: 'alertPhone',
 };
 
 /** Default camera field of view in degrees: 42' × 35' */

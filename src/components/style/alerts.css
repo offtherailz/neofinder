@@ -298,3 +298,57 @@
 @media (prefers-reduced-motion: reduce) {
   .row-dot.pulse { animation: none; }
 }
+
+/* phone (ntfy) */
+.alerts-phone {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface-2);
+}
+.alerts-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alerts-phone-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alerts-phone-steps {
+  margin: 0;
+  padding-left: 1.3rem;
+  font-size: 0.88rem;
+  color: #c9d3ec;
+}
+.alerts-phone-topic {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.alerts-phone-topic code {
+  font-family: var(--mono);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 3px 8px;
+  user-select: all;
+}
+.alerts-phone-adv {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.alerts-phone-adv summary {
+  cursor: pointer;
+}
+.alerts-phone-adv label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}

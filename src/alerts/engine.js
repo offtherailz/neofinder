@@ -32,7 +32,7 @@ export const EVENT_LABELS = {
 };
 
 export const DEFAULT_TRIGGERS = { newObject: true, entersFilter: true, comingSoon: true, removed: true };
-export const DEFAULT_NOTIFY = { sound: true, system: true };
+export const DEFAULT_NOTIFY = { sound: true, system: true, phone: true };
 
 export function makeRule({ name, filter, lookaheadMin = 45, triggers, notify } = {}) {
   return {

@@ -39,6 +39,48 @@ export function playChime() {
   });
 }
 
+export const NTFY_DEFAULT_SERVER = 'https://ntfy.sh';
+
+/** Hard-to-guess channel name: ntfy topics are public to whoever knows the name. */
+export function newPhoneTopic() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return `neofinder-${[...bytes].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 12)}`;
+}
+
+const eventLine = (e) => {
+  const details = [e.score != null && `score ${e.score}`, e.v != null && `V ${e.v}`].filter(Boolean).join(' · ');
+  return `${e.desig}: ${EVENT_LABELS[e.kind]}${details ? ` (${details})` : ''}`;
+};
+
+/**
+ * Publish to an ntfy topic (https://ntfy.sh or a self-hosted server).
+ * The phone runs the ntfy app subscribed to the same topic. More than three
+ * events become one summary message.
+ */
+export async function phoneNotify(phone, events) {
+  if (!phone?.enabled || !phone.topic || events.length === 0) return false;
+  const server = (phone.server || NTFY_DEFAULT_SERVER).replace(/\/+$/, '');
+  const many = events.length > 3;
+  const message = many
+    ? events.slice(0, 8).map(eventLine).join('\n') + (events.length > 8 ? `\n… e altri ${events.length - 8}` : '')
+    : events.map((e) => `${eventLine(e)} · ${e.ruleName}`).join('\n');
+  const title = many ? `NEO Finder: ${events.length} avvisi` : events.length === 1 ? `NEO Finder: ${events[0].desig}` : 'NEO Finder: nuovi avvisi';
+  const res = await fetch(server, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      topic: phone.topic,
+      title,
+      message,
+      tags: ['telescope'],
+      priority: events.some((e) => e.kind === 'new') ? 4 : 3,
+      click: `${window.location.origin}${import.meta.env.BASE_URL}`,
+    }),
+  });
+  return res.ok;
+}
+
 function systemNotify(events, onClick) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   const shown = events.slice(0, 3);
@@ -69,6 +111,10 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
   const [rules, setRules] = useState(() => getSetting(CONFIG_KEYS.ALERT_RULES) || []);
   const [events, setEvents] = useState(() => getSetting(CONFIG_KEYS.ALERT_EVENTS) || []);
   const [seenAt, setSeenAt] = useState(() => getSetting(CONFIG_KEYS.ALERT_SEEN_AT) || 0);
+  const [phone, setPhone] = useState(() => getSetting(CONFIG_KEYS.ALERT_PHONE) || { enabled: false, server: NTFY_DEFAULT_SERVER, topic: '' });
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
+  useEffect(() => saveSetting(CONFIG_KEYS.ALERT_PHONE, phone), [phone]);
   const [permission, setPermission] = useState(() => (typeof Notification === 'undefined' ? 'unsupported' : Notification.permission));
   const [now, setNow] = useState(() => Date.now());
 
@@ -107,6 +153,9 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
     if (loud.some((e) => e.notify?.sound)) playChime();
     const toNotify = loud.filter((e) => e.notify?.system);
     if (toNotify.length) systemNotify(toNotify, (e) => onClickRef.current?.(e));
+    // rules saved before the phone option existed have notify.phone undefined: treat as on
+    const toPhone = loud.filter((e) => e.notify?.phone !== false);
+    if (toPhone.length) phoneNotify(phoneRef.current, toPhone).catch(() => {});
   }, [asteroids]);
 
   const unread = useMemo(() => events.filter((e) => e.at > seenAt && e.kind !== 'removed').length, [events, seenAt]);
@@ -151,6 +200,15 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
       new Notification('NEO Finder', { body: 'Le notifiche sono attive.', tag: 'neofinder-test' });
     }
   }, []);
+  const testPhone = useCallback(async () => {
+    try {
+      return await phoneNotify({ ...phoneRef.current, enabled: true }, [
+        { desig: 'PROVA', kind: 'new', ruleName: 'Avviso di prova', score: 99, v: 19.5 },
+      ]);
+    } catch {
+      return false;
+    }
+  }, []);
   const testAlert = useCallback(() => {
     playChime();
     systemNotify([{ desig: 'PROVA', kind: 'new', ruleName: 'Avviso di prova', score: 99, v: 19.5 }]);
@@ -160,5 +218,6 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
     rules, addRule, updateRule, removeRule,
     events, unread, markSeen, clearEvents, badges,
     permission, requestPermission, testAlert,
+    phone, setPhone, testPhone,
   };
 }
