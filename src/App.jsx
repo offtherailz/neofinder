@@ -366,10 +366,13 @@ function App() {
 
   // "What's new" opens once after an update. First-time visitors get the
   // wizard instead, so for them the current news is just marked as seen.
+  // People who used a version without news (saved position, no seenNews)
+  // are not first-time visitors: they get the news.
   const latestNewsId = CHANGELOG[0]?.id;
   const [showNews, setShowNews] = useState(() => {
     const seen = getSetting(CONFIG_KEYS.SEEN_NEWS);
     if (!seen) {
+      if (getSetting(CONFIG_KEYS.SAVED_POSITION)) return true;
       saveSetting(CONFIG_KEYS.SEEN_NEWS, latestNewsId);
       return false;
     }
