@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSetting, saveSetting } from '../persistence';
 import { CONFIG_KEYS } from '../constants';
 import { evaluateAlerts, makeRule, EVENT_LABELS, MAX_EVENTS } from './engine';
+import { sunLimitFor } from '../planner/planner';
 
 /** Rows get a NUOVO / IN ARRIVO badge for this long after the event. */
 export const BADGE_FOR_MS = 30 * 60 * 1000;
@@ -107,7 +108,7 @@ function systemNotify(events, onClick) {
  * ctx (position, horizonHeight, ephemerids) is read through a ref, so only a
  * new download triggers an evaluation.
  */
-export default function useAlerts({ asteroids, position, horizonHeight, ephemerids, onEventClick }) {
+export default function useAlerts({ asteroids, position, horizonHeight, ephemerids, sun, onEventClick }) {
   const [rules, setRules] = useState(() => getSetting(CONFIG_KEYS.ALERT_RULES) || []);
   const [events, setEvents] = useState(() => getSetting(CONFIG_KEYS.ALERT_EVENTS) || []);
   const [seenAt, setSeenAt] = useState(() => getSetting(CONFIG_KEYS.ALERT_SEEN_AT) || 0);
@@ -119,7 +120,7 @@ export default function useAlerts({ asteroids, position, horizonHeight, ephemeri
   const [now, setNow] = useState(() => Date.now());
 
   const ctxRef = useRef({});
-  ctxRef.current = { position, horizonHeight, ephemerids };
+  ctxRef.current = { position, horizonHeight, ephemerids, sunLimit: sunLimitFor(sun) };
   const rulesRef = useRef(rules);
   rulesRef.current = rules;
   const onClickRef = useRef(onEventClick);

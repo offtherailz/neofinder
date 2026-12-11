@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FaMapMarkerAlt, FaSearch, FaCheck } from 'react-icons/fa';
 import { loadObsCodes, searchObsCodes, nearbyObsCodes, samplingFromInstrument } from '../utils/obscodes';
+import TwilightTimes from './TwilightTimes';
 import './style/wizard.css';
 
 const STEPS = ['Dove osservi', 'Il tuo cielo', 'Strumento', 'Cosa riesci a prendere', 'Riepilogo'];
 
-const TWILIGHT_OPTIONS = [
-  { value: 'x', label: 'Nessun limite (anche col cielo chiaro)' },
+export const TWILIGHT_OPTIONS = [
+  { value: 'x', label: 'Nessun limite nelle effemeridi' },
   { value: 's', label: 'Dal tramonto all\'alba' },
   { value: 'c', label: 'Crepuscolo civile (Sole −6°)' },
   { value: 'n', label: 'Crepuscolo nautico (Sole −12°)' },
@@ -20,7 +21,7 @@ const fmt = (v, digits = 2) => (v == null || Number.isNaN(v) ? '—' : Number(v)
  * Builds the wizard's starting values from the current app settings,
  * so reopening it shows what is configured now.
  */
-export function wizardDraftFromSettings({ position, ephemParams, horizonHeight, cameraSampling, fovSize, maxOffsetArcsec, filter, instrument }) {
+export function wizardDraftFromSettings({ position, ephemParams, horizonHeight, cameraSampling, fovSize, maxOffsetArcsec, filter, instrument, firstRun }) {
   const usesCode = Number(ephemParams?.Parallax) === 1 && ephemParams?.obscode && String(ephemParams.obscode) !== '500';
   const sampling = cameraSampling;
   return {
@@ -31,7 +32,8 @@ export function wizardDraftFromSettings({ position, ephemParams, horizonHeight, 
     longitude: position?.longitude ?? '',
     altitude: position?.altitude ?? '',
     horizonHeight: horizonHeight > 0 ? horizonHeight : 20,
-    sun: ephemParams?.sun ?? 'n',
+    // first run: suggest nautical; afterwards show what is configured
+    sun: firstRun && (ephemParams?.sun ?? 'x') === 'x' ? 'n' : (ephemParams?.sun ?? 'n'),
     instrumentMode: instrument?.focal ? 'specs' : 'direct',
     focal: instrument?.focal ?? '',
     pixel: instrument?.pixel ?? '',
@@ -270,8 +272,9 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
                 <select value={d.sun} onChange={set('sun')}>
                   {TWILIGHT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
-                <span className="wizard-hint">Vale per le effemeridi (il MPC omette gli orari col cielo ancora chiaro) e per inizio e fine della notte nel Piano. Nautico va bene per oggetti luminosi, astronomico per i deboli.</span>
+                <span className="wizard-hint">Vale per le effemeridi (il MPC omette gli orari col cielo ancora chiaro), per gli avvisi (niente avvisi col cielo chiaro) e per inizio e fine della notte nel Piano. Nautico va bene per oggetti luminosi, astronomico per i deboli. Con “nessun limite” avvisi e Piano usano il nautico.</span>
               </label>
+              <TwilightTimes latitude={d.latitude} longitude={d.longitude} selected={d.sun} />
             </>
           )}
 

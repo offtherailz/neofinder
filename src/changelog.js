@@ -4,6 +4,16 @@
  */
 const CHANGELOG = [
   {
+    id: '2026-12-11b',
+    date: '11 dicembre 2026, sera',
+    items: [
+      'Gli avvisi tengono conto di “Da quando il cielo è buio”: niente avvisi col cielo chiaro, e “in arrivo” anche quando sta per fare buio.',
+      'Orari dei crepuscoli di stanotte per la tua posizione, nella configurazione guidata e nelle impostazioni avanzate.',
+      'Impostazioni avanzate più chiare: intervallo e inizio delle effemeridi modificabili, i parametri fissi spiegati.',
+      'Gli avvisi sono segnati come “beta”: sono nuovi, segnalateci cosa non va.',
+    ],
+  },
+  {
     id: '2026-12-11',
     date: '11 dicembre 2026',
     items: [
@@ -12,7 +22,7 @@ const CHANGELOG = [
       'Su telefono: tabella, barre di ridimensionamento e pulsanti di zoom funzionano anche col dito.',
       'Guida, riferimenti e configurazione guidata riuniti nel menu “?”.',
       'Latitudine degli osservatori MPC più precisa (circa 0,2° di correzione).',
-      'Avvisi: regole salvate dai filtri, con suono e notifiche quando un oggetto entra in NEOCP, nei filtri o sta per sorgere.',
+      'Avvisi (in prova, beta): regole salvate dai filtri, con suono e notifiche quando un oggetto entra in NEOCP, nei filtri o sta per sorgere.',
       'Avvisi anche sul telefono, con la pagina aperta su un altro dispositivo, tramite l’app gratuita ntfy.',
       'Piano della notte: ordine di osservazione con orari e pose, esportabile in CSV.',
       'Avviso quando esce una nuova versione, come questo.',

@@ -1,4 +1,4 @@
-import {
+import { twilightTimes,
   planNight, nightWindow, sunAltitudeDeg, altitudeDeg, blockFor, baseValue, DEFAULT_PLANNER_OPTIONS,
 } from './planner';
 
@@ -143,5 +143,38 @@ describe('CSV export', () => {
     const [header, row] = csv.trim().split('\n');
     expect(header.split(',')).toContain('ra_hms');
     expect(row).toBe('2026-12-11T20:00:00.000Z,2026-12-11T20:10:00.000Z,P12abc,1,10 02 00.0,-05 15 00,150.50000,-5.25000,3.1,19.4,41,4,120');
+  });
+});
+
+describe('twilight times against the NOAA solar calculator', () => {
+  // Reference values computed with an independent implementation of the
+  // NOAA solar position equations (December 2026 session notes).
+
+  const hm = (d) => d.toISOString().slice(11, 16);
+  const check = (lat, lon, iso, expected) => {
+    const tw = twilightTimes(lat, lon, new Date(iso));
+    for (const [key, [dusk, dawn]] of Object.entries(expected)) {
+      if (dusk === null) {
+        expect(tw[key]).toBeNull();
+        continue;
+      }
+      const toMin = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+      const diff = (a, b) => Math.min(Math.abs(toMin(a) - toMin(b)), 1440 - Math.abs(toMin(a) - toMin(b)));
+      expect(diff(hm(tw[key].start), dusk)).toBeLessThanOrEqual(1);
+      expect(diff(hm(tw[key].end), dawn)).toBeLessThanOrEqual(1);
+    }
+  };
+
+  it('La Spezia, 11 December (UTC)', () => {
+    check(44.1, 9.82, '2026-12-11T12:00:00Z', { s: ['15:42', '06:46'], c: ['16:15', '06:13'], n: ['16:51', '05:36'], a: ['17:26', '05:01'] });
+  });
+  it('La Spezia, 21 June (UTC)', () => {
+    check(44.1, 9.82, '2026-06-21T12:00:00Z', { s: ['19:07', '03:37'], c: ['19:44', '03:01'], n: ['20:32', '02:13'], a: ['21:33', '01:11'] });
+  });
+  it('Santiago de Chile, southern summer (UTC, night crosses midnight)', () => {
+    check(-33.45, -70.67, '2026-12-11T16:00:00Z', { s: ['23:46', '09:26'], n: ['00:50', '08:22'], a: ['01:28', '07:43'] });
+  });
+  it('Oslo in June has no nautical or astronomical night', () => {
+    check(59.91, 10.75, '2026-06-21T12:00:00Z', { c: ['22:27', '00:10'], n: [null, null], a: [null, null] });
   });
 });

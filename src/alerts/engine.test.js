@@ -122,6 +122,50 @@ describe('alert engine', () => {
   });
 
   it('describes a rule in words', () => {
-    expect(describeRule(rule, 25)).toBe('V ≤ 20 · score ≥ 70 · sopra 25° o entro 45 min');
+    expect(describeRule(rule, 25)).toBe('V ≤ 20 · score ≥ 70 · sopra 25° col buio, o entro 45 min');
+  });
+});
+
+describe('dark sky', () => {
+  // nautical dusk in La Spezia on 11 December 2026 is about 16:55 UTC
+  const darkCtx = { ...ctx, sunLimit: -12 };
+  const raTransiting = (iso) => {
+    const d = new Date(iso).getTime() / 86400000 + 2440587.5 - 2451545.0;
+    return (((280.46061837 + 360.98564736629 * d + ctx.position.longitude) % 360) + 360) % 360;
+  };
+  // high in the sky all afternoon and evening
+  const evening = feature('EVE1', raTransiting('2026-12-11T18:00:00Z'), 44);
+  const base = feature('BASE', raTransiting('2026-12-11T18:00:00Z'), 40, { score: 10 });
+  const at = (iso) => new Date(iso);
+  const quiet = makeRule({ name: 'Solo adesso', filter: { scoreMin: '70' }, lookaheadMin: 0 });
+  const ahead = makeRule({ name: 'Con anticipo', filter: { scoreMin: '70' }, lookaheadMin: 45 });
+  const go = (rules, features, state, iso) => evaluateAlerts({ rules, features, state, ctx: darkCtx, now: at(iso) });
+
+  it('does not alert in daylight, even for an object above the horizon', () => {
+    const { state } = go([quiet], [base], null, '2026-12-11T13:00:00Z');
+    const { events, state: s2 } = go([quiet], [base, evening], state, '2026-12-11T14:00:00Z');
+    expect(events).toEqual([]);
+    expect(s2.rules[quiet.id].matched).toEqual({});
+  });
+
+  it('alerts when the sky gets dark', () => {
+    let { state } = go([quiet], [base], null, '2026-12-11T13:00:00Z');
+    ({ state } = go([quiet], [base, evening], state, '2026-12-11T14:00:00Z'));
+    const { events } = go([quiet], [base, evening], state, '2026-12-11T17:10:00Z');
+    expect(events.map((e) => [e.desig, e.kind])).toEqual([['EVE1', 'enters']]);
+  });
+
+  it('says "in arrivo" shortly before dusk when the rule looks ahead', () => {
+    let { state } = go([ahead], [base], null, '2026-12-11T13:00:00Z');
+    ({ state } = go([ahead], [base, evening], state, '2026-12-11T14:00:00Z'));
+    const { events } = go([ahead], [base, evening], state, '2026-12-11T16:30:00Z');
+    expect(events.map((e) => [e.desig, e.kind])).toEqual([['EVE1', 'soon']]);
+  });
+
+  it('a whole-sky rule ignores the time of day', () => {
+    const anywhere = makeRule({ name: 'Ovunque', filter: { horizon: false, scoreMin: '70' } });
+    const { state } = go([anywhere], [base], null, '2026-12-11T13:00:00Z');
+    const { events } = go([anywhere], [base, evening], state, '2026-12-11T14:00:00Z');
+    expect(events.map((e) => e.kind)).toEqual(['new']);
   });
 });

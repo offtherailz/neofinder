@@ -177,7 +177,7 @@ const MyPosition = ({
           {onOpenAlerts && (
             <button
               className="bell-button"
-              title={alertsUnread ? `Avvisi: ${alertsUnread} da leggere` : 'Avvisi'}
+              title={alertsUnread ? `Avvisi (beta): ${alertsUnread} da leggere` : 'Avvisi (beta)'}
               onClick={onOpenAlerts}
             >
               <FaBell />
@@ -281,6 +281,7 @@ const MyPosition = ({
                 <EphemMPCForm
                   params={ephemParams}
                   setParams={setEphemParam}
+                  position={position}
                 />
               )
             },

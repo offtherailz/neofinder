@@ -6,6 +6,14 @@
  */
 
 const DEG = Math.PI / 180;
+
+/**
+ * "Da quando il cielo è buio" (MPC ephemeris "sun" parameter) -> Sun altitude
+ * below which the sky counts as dark, for alerts and the night plan.
+ * "x" (no limit) only makes sense for ephemerides: use nautical twilight.
+ */
+export const SUN_LIMIT = { x: -12, s: -0.833, c: -6, n: -12, a: -18 };
+export const sunLimitFor = (sun) => SUN_LIMIT[sun] ?? -12;
 const MIN = 60000;
 
 export const DEFAULT_PLANNER_OPTIONS = {
@@ -70,7 +78,9 @@ export function separationDeg(ra1, dec1, ra2, dec2) {
 
 /**
  * The dark interval around `date`: from when the Sun goes below sunAltitude
- * to when it comes back, searched at 5-minute steps within ±18 hours.
+ * to when it comes back. Scanned at 5-minute steps within ±18 hours of the
+ * first dark moment, then each edge is refined by bisection to a few seconds.
+ * Returns null when the Sun never gets that low (e.g. summer at high latitude).
  */
 export function nightWindow(latDeg, lonDeg, date, sunAltitude = -12) {
   const step = 5 * MIN;
@@ -89,7 +99,35 @@ export function nightWindow(latDeg, lonDeg, date, sunAltitude = -12) {
   while (start - step > found - 18 * 3600000 && dark(start - step)) start -= step;
   let end = t;
   while (end + step < found + 18 * 3600000 && dark(end + step)) end += step;
-  return { start: new Date(start), end: new Date(end + step) };
+
+  // the edge lies between a light and a dark sample: bisect it
+  const refine = (lightT, darkT) => {
+    let a = lightT;
+    let b = darkT;
+    while (Math.abs(b - a) > 5000) {
+      const m = (a + b) / 2;
+      if (dark(m)) b = m; else a = m;
+    }
+    return b;
+  };
+  return {
+    start: new Date(Math.round(refine(start - step, start))),
+    end: new Date(Math.round(refine(end + step, end))),
+  };
+}
+
+/** Sunset, civil, nautical and astronomical darkness for the coming night. */
+export const TWILIGHTS = [
+  { key: 's', label: 'Tramonto', altitude: -0.833 },
+  { key: 'c', label: 'Crepuscolo civile', altitude: -6 },
+  { key: 'n', label: 'Crepuscolo nautico', altitude: -12 },
+  { key: 'a', label: 'Crepuscolo astronomico', altitude: -18 },
+];
+
+export function twilightTimes(latDeg, lonDeg, date = new Date()) {
+  const out = {};
+  for (const tw of TWILIGHTS) out[tw.key] = nightWindow(latDeg, lonDeg, date, tw.altitude);
+  return out;
 }
 
 // ── per-object model ─────────────────────────────────────────────────────

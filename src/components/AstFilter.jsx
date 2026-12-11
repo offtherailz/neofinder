@@ -369,7 +369,7 @@ export default function AsteroidFilter({ filter, setFilter, onCreateAlert }) {
                 title="Salva una copia di questi filtri come regola di avviso"
                 onClick={() => { setShowFilters(false); onCreateAlert(); }}
               >
-                <FaBell /> Crea avviso da questi filtri
+                <FaBell /> Crea avviso da questi filtri <span className="beta-tag">beta</span>
               </button>
             )}
             <button type="button" onClick={clearAll}>

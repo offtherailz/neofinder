@@ -281,6 +281,7 @@ function App() {
     position,
     horizonHeight,
     ephemerids,
+    sun: ephemParams?.sun,
     onEventClick: (e) => {
       if (e.ra != null) centerMap(e.ra, e.dec);
       setShowAlerts(true);
@@ -356,6 +357,7 @@ function App() {
   const wizardDraft = useMemo(() => wizardDraftFromSettings({
     position, ephemParams, horizonHeight, cameraSampling, fovSize, maxOffsetArcsec, filter,
     instrument: getSetting(CONFIG_KEYS.INSTRUMENT),
+    firstRun: !getSetting(CONFIG_KEYS.WIZARD_DONE),
   // recomputed each time the wizard opens
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [showWizard]);
@@ -616,7 +618,7 @@ function App() {
         )}
       </Sidebar>
       <Sidebar
-        title={<span className="sidebar-title-icon"><FaBell /> Avvisi</span>}
+        title={<span className="sidebar-title-icon"><FaBell /> Avvisi <span className="beta-tag" title="Funzione nuova: segnalaci cosa non va">beta</span></span>}
         isOpen={showAlerts}
         setIsOpen={setShowAlerts}
         position="right"

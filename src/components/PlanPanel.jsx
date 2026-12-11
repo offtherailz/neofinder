@@ -1,12 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { FaCrosshairs, FaFileDownload, FaSyncAlt } from 'react-icons/fa';
 import { GiMoonOrbit } from 'react-icons/gi';
-import { planNight, targetsFromFeatures } from '../planner/planner';
+import { planNight, targetsFromFeatures, sunLimitFor } from '../planner/planner';
 import './style/plan.css';
 
-// MPC "sun" parameter -> Sun altitude that starts the night. "x" (no limit)
-// only makes sense for ephemerides: for planning use nautical twilight.
-const SUN_LIMIT = { x: -12, s: -0.833, c: -6, n: -12, a: -18 };
 
 const hm = (d) => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 /** Round first, then split, so 59.99 s never prints as "60.0". */
@@ -47,7 +44,7 @@ export default function PlanPanel({ features, ephemerids, position, horizonHeigh
       start: new Date(),
       options: {
         minAltitude: Number(horizonHeight) || 20,
-        sunAltitude: SUN_LIMIT[ephemParams?.sun] ?? -12,
+        sunAltitude: sunLimitFor(ephemParams?.sun),
         maxOffsetArcsec: Number(maxOffsetArcsec) || 10,
         limitingMag: Number(limitingMag) || 20,
       },

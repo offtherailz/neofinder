@@ -16,6 +16,7 @@
  * returns the events to show plus the new state to save.
  */
 import { applyAsteroidsFilter } from '../utils/utils';
+import { sunAltitudeDeg } from '../planner/planner';
 
 /** Same object, again, within this time: no second notification. */
 export const RENOTIFY_AFTER_MS = 60 * 60 * 1000;
@@ -51,11 +52,19 @@ const desigOf = (f) => f?.properties?.Temp_Desig;
 
 /**
  * Designations that pass the rule filter at a given time.
- * ctx: { position: {latitude, longitude}, horizonHeight, ephemerids }
+ * ctx: { position: {latitude, longitude}, horizonHeight, ephemerids, sunLimit }
+ *
+ * A rule with the horizon zone means "observable from here": above the
+ * horizon AND with a dark sky (Sun below ctx.sunLimit). Without the zone
+ * the rule watches the whole sky at any hour.
  */
 export function matchingAt(rule, features, ctx, time) {
   const filter = { ...rule.filter };
   const canUseHorizon = filter.horizon && ctx.position?.latitude != null && ctx.position?.longitude != null;
+  if (canUseHorizon && Number.isFinite(ctx.sunLimit)
+    && sunAltitudeDeg(ctx.position.latitude, ctx.position.longitude, time) >= ctx.sunLimit) {
+    return new Set();
+  }
   if (filter.horizon && !canUseHorizon) delete filter.horizon;
   const result = applyAsteroidsFilter(features, filter, {
     horizonData: canUseHorizon ? true : undefined, // the filter only checks it is set
@@ -193,8 +202,8 @@ export function describeRule(rule, horizonHeight) {
   if (f.notePCCP === false) parts.push('senza PCCP');
   if (f.horizon) {
     parts.push(rule.lookaheadMin > 0
-      ? `sopra ${horizonHeight ?? 0}° o entro ${rule.lookaheadMin} min`
-      : `sopra ${horizonHeight ?? 0}°`);
+      ? `sopra ${horizonHeight ?? 0}° col buio, o entro ${rule.lookaheadMin} min`
+      : `sopra ${horizonHeight ?? 0}° col buio`);
   } else {
     parts.push('tutto il cielo');
   }

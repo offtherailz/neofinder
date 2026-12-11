@@ -818,3 +818,72 @@ button.ghost {
 .wizard-check input {
   margin-top: 4px;
 }
+
+/* ── Tonight's twilight times ──────────────────────────── */
+.twilight-times {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: left;
+}
+.twilight-caption {
+  display: block;
+  margin-bottom: 4px;
+}
+.twilight-times table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.twilight-times th,
+.twilight-times td {
+  padding: 2px 6px;
+  text-align: left;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.twilight-times tr.selected {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.twilight-times tr.selected th {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.form-locked {
+  margin: 0.8rem 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: left;
+}
+.form-locked summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.form-locked dt {
+  margin-top: 0.5rem;
+  color: var(--text);
+}
+.form-locked dd {
+  margin: 0.15rem 0 0;
+}
+.form-locked code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--accent);
+  margin-left: 6px;
+}
+
+/* "beta" marker for new features still being tried out */
+.beta-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid #e0a526;
+  color: #ffd479;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  vertical-align: middle;
+}
