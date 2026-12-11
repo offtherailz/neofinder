@@ -48,6 +48,7 @@ export function wizardDraftFromSettings({ position, ephemParams, horizonHeight, 
     noteS: filter?.noteS ?? true,
     noteB: filter?.noteB ?? true,
     notePCCP: filter?.notePCCP ?? true,
+    createAlert: false,
   };
 }
 
@@ -374,6 +375,13 @@ export default function SetupWizard({ open, initialDraft, onApply, onClose }) {
               <dd>
                 {fmt(instr.sampling)}″/px · campo {instr.fovW ? fmt(instr.fovW * 60, 1) : '—'}′ × {instr.fovH ? fmt(instr.fovH * 60, 1) : '—'}′ · spostamento max {fmt(num(d.maxOffsetArcsec), 1)}″
                 <button type="button" className="link-btn" onClick={() => setStep(2)}>modifica</button>
+              </dd>
+              <dt>Avvisi</dt>
+              <dd>
+                <label className="wizard-check">
+                  <input type="checkbox" checked={d.createAlert} onChange={() => setD({ ...d, createAlert: !d.createAlert })} />
+                  Avvisami quando compare qualcosa che posso prendere, o sta per sorgere
+                </label>
               </dd>
               <dt>Filtro</dt>
               <dd>

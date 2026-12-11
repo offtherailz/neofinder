@@ -14,7 +14,9 @@ import { geodeticLatitude } from './utils/obscodes';
 import useUpdateCheck from './hooks/useUpdateCheck';
 import CHANGELOG from './changelog';
 import Modal from './components/common/Modal';
-import { FaSyncAlt, FaGift } from 'react-icons/fa';
+import { FaSyncAlt, FaGift, FaBell } from 'react-icons/fa';
+import useAlerts from './alerts/useAlerts';
+import AlertsPanel from './components/AlertsPanel';
 import logo from './logo192.png';
 
 const HORIZON_RESOLUTION = 360; // points
@@ -269,6 +271,23 @@ function App() {
   const [showEphemName, setShowEphemName] = useState();
   const mapRef = useRef(null);
   const centerMap = (ra, dec) => mapRef.current?.gotoRaDec(ra, dec);
+
+  // Alerts: rules are evaluated on every NEOCP download.
+  const [showAlerts, setShowAlerts] = useState(false);
+  const alerts = useAlerts({
+    asteroids,
+    position,
+    horizonHeight,
+    ephemerids,
+    onEventClick: (e) => {
+      if (e.ra != null) centerMap(e.ra, e.dec);
+      setShowAlerts(true);
+    },
+  });
+  const createAlertFromFilter = (sourceFilter, name) => {
+    alerts.addRule({ name: name || `Regola ${alerts.rules.length + 1}`, filter: { ...sourceFilter } });
+    setShowAlerts(true);
+  };
   const mainRef = useRef(null);
   const [tableHeight, setTableHeight] = useState(() =>
     Math.round(Math.min(300, Math.max(160, window.innerHeight * 0.42)))
@@ -421,6 +440,14 @@ function App() {
       sensorW: d.sensorW,
       sensorH: d.sensorH,
     });
+    if (d.createAlert) {
+      const ruleFilter = { horizon: true };
+      for (const key of ['vMax', 'speedMax', 'scoreMin', 'notSeenMax']) {
+        if (n(d[key]) != null) ruleFilter[key] = String(n(d[key]));
+      }
+      for (const key of ['noteS', 'noteB', 'notePCCP']) ruleFilter[key] = !!d[key];
+      alerts.addRule({ name: 'Quello che posso prendere', filter: ruleFilter });
+    }
     saveSetting(CONFIG_KEYS.HORIZON_HEIGHT, horizon);
     saveSetting(CONFIG_KEYS.WIZARD_DONE, true);
     setShowWizard(false);
@@ -468,6 +495,8 @@ function App() {
           setFovSize={setFovSize}
           onOpenWizard={() => setShowWizard(true)}
           onOpenNews={() => setShowNews(true)}
+          onOpenAlerts={() => setShowAlerts(true)}
+          alertsUnread={alerts.unread}
         /></div>
       <main ref={mainRef}>
         <div className="app-map-wrapper" style={{ flex: 1, minHeight: 0 }}>
@@ -516,6 +545,8 @@ function App() {
           filter={filter}
           setFilter={setFilter}
           onCenterMap={centerMap}
+          badges={alerts.badges}
+          onCreateAlert={() => createAlertFromFilter(filter)}
         />
         </div>
       </main>
@@ -557,6 +588,25 @@ function App() {
           setShowWizard(false);
         }}
       />
+      <Sidebar
+        title={<span className="sidebar-title-icon"><FaBell /> Avvisi</span>}
+        isOpen={showAlerts}
+        setIsOpen={setShowAlerts}
+        position="right"
+        width={560}
+      >
+        <AlertsPanel
+          alerts={alerts}
+          open={showAlerts}
+          horizonHeight={horizonHeight}
+          autoUpdate={autoUpdate}
+          setAutoUpdate={setAutoUpdate}
+          tableFilter={filter}
+          setTableFilter={setFilter}
+          onCenter={centerMap}
+          onEphemerides={(desig) => { setShowAlerts(false); setShowEphemName(desig); }}
+        />
+      </Sidebar>
       <Sidebar
         title={`Effemeridi di ${showEphemName}`}
         isOpen={showEphemName}

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { FaFilter, FaInfoCircle } from 'react-icons/fa';
+import { FaFilter, FaInfoCircle, FaBell } from 'react-icons/fa';
 import Modal from './common/Modal';
 
 
 import './style/filter.css';
 
-export default function AsteroidFilter({ filter, setFilter }) {
+export default function AsteroidFilter({ filter, setFilter, onCreateAlert }) {
   const [showFilters, setShowFilters] = useState(false);
 
   const handleChange = (e) => {
@@ -362,11 +362,21 @@ export default function AsteroidFilter({ filter, setFilter }) {
           </fieldset>
 
           <div className="filter-buttons">
-            <button type="button" onClick={() => setShowFilters(false)}>
-              Close
-            </button>
+            {onCreateAlert && (
+              <button
+                type="button"
+                className="primary filter-alert-btn"
+                title="Salva una copia di questi filtri come regola di avviso"
+                onClick={() => { setShowFilters(false); onCreateAlert(); }}
+              >
+                <FaBell /> Crea avviso da questi filtri
+              </button>
+            )}
             <button type="button" onClick={clearAll}>
-              Reset
+              Azzera
+            </button>
+            <button type="button" onClick={() => setShowFilters(false)}>
+              Chiudi
             </button>
           </div>
         </form>

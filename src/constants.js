@@ -13,6 +13,10 @@ export const CONFIG_KEYS = {
     INSTRUMENT: 'instrument',
     WIZARD_DONE: 'wizardDone',
     SEEN_NEWS: 'seenNews',
+    ALERT_RULES: 'alertRules',
+    ALERT_EVENTS: 'alertEvents',
+    ALERT_STATE: 'alertState',
+    ALERT_SEEN_AT: 'alertSeenAt',
 };
 
 /** Default camera field of view in degrees: 42' × 35' */

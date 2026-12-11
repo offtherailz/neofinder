@@ -69,6 +69,8 @@ export function NeocpAsteroidsTable({
     openPanel,
     setFilter = () => {},
     onCenterMap = null,
+    badges = {},
+    onCreateAlert,
 }) {
   const [sortColumns, setSortColumns] = useState([]);
   const [loading, setLoading] = useState();
@@ -114,7 +116,14 @@ export function NeocpAsteroidsTable({
       key: 'Temp_Desig',
       name: 'Temp_Desig',
       sortable: true,
-      resizable: true
+      resizable: true,
+      renderCell: ({ row }) => (
+        <span className="desig-cell">
+          {row.Temp_Desig}
+          {badges[row.Temp_Desig] === 'new' && <span className="row-badge new" title="Avviso negli ultimi 30 minuti">NUOVO</span>}
+          {badges[row.Temp_Desig] === 'soon' && <span className="row-badge soon" title="Sta per sorgere sopra il tuo orizzonte">IN ARRIVO</span>}
+        </span>
+      ),
     }, {
       key: 'Score',
       width: 80,
@@ -281,6 +290,7 @@ export function NeocpAsteroidsTable({
           <AsteroidFilter
             filter={filter}
             setFilter={setFilter}
+            onCreateAlert={onCreateAlert}
             />
         </div>
         <div className="table-status-area">

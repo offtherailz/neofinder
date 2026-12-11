@@ -797,3 +797,24 @@ button.ghost {
 .news li::marker {
   color: var(--accent);
 }
+
+.filter-alert-btn {
+  margin-right: auto;
+}
+.sidebar-title-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-title-icon svg {
+  color: var(--accent);
+}
+.wizard-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+.wizard-check input {
+  margin-top: 4px;
+}

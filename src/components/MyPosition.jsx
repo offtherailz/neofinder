@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook, FaMagic, FaGift } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPlay, FaPause, FaQuestionCircle, FaCog, FaFilter, FaBook, FaMagic, FaGift, FaBell } from 'react-icons/fa';
 import UTCDateTimePicker from './UTCDateTimePicker';
 import './style/position.css';
 import Modal from './common/Modal';
@@ -52,6 +52,8 @@ const MyPosition = ({
   setFovSize = () => {},
   onOpenWizard = () => {},
   onOpenNews,
+  onOpenAlerts,
+  alertsUnread = 0,
 }) => {
   const [, setError] = useState(null);
         const [showReferencesModal, setShowReferencesModal] = useState(false);
@@ -172,6 +174,16 @@ const MyPosition = ({
         </button>
         <h2>Posizione</h2>&nbsp;&nbsp;
         <div className="position-viewer-buttons">
+          {onOpenAlerts && (
+            <button
+              className="bell-button"
+              title={alertsUnread ? `Avvisi: ${alertsUnread} da leggere` : 'Avvisi'}
+              onClick={onOpenAlerts}
+            >
+              <FaBell />
+              {alertsUnread > 0 && <span className="bell-count">{alertsUnread > 99 ? '99+' : alertsUnread}</span>}
+            </button>
+          )}
           <div className="help-menu" ref={menuRef}>
             <button
               title="Aiuto e configurazione"
